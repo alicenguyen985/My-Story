@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style></head><body>
+<title>Văn phòng Stranor Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sàn văn phòng nhìn từ trên xuống chiếm cột chính, bảng điều khiển bên phải, bảng công việc và nhật ký bên dưới */
+:root{
+  --bg:#e6ebe4; --panel:#fbfcf9; --ink:#1f2a26; --muted:#5b6a62; --line:#d2dad2;
+  --accent:#2c5fa8; --accent-ink:#ffffff; --chip:#eef2ec; --ok:#2f7d4f; --warn:#a8691a; --info:#2c5fa8;
+  --display:"Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
+  --body:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1d2421; --ink:#e6ece8; --muted:#9aa9a1; --line:#2e3934;
+  --accent:#86aef0; --accent-ink:#0e1828; --chip:#25302b; --ok:#6cc391; --warn:#e2b461; --info:#86aef0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --panel:#1d2421; --ink:#e6ece8; --muted:#9aa9a1; --line:#2e3934;
+  --accent:#86aef0; --accent-ink:#0e1828; --chip:#25302b; --ok:#6cc391; --warn:#e2b461; --info:#86aef0; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:28px;font-weight:700}
+h2{font-size:18px;font-weight:700}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.top p{margin:2px 0 0;color:var(--muted);max-width:62ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.clock{font-family:var(--display);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.clock small{display:block;font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:7px 11px;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.stage{min-width:0}
+.canvas-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:#39414a}
+canvas{display:block;width:100%;min-width:720px;aspect-ratio:1200/780;cursor:default}
+.hint{margin:8px 2px 0;color:var(--muted);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+form{display:flex;flex-direction:column;gap:8px}
+label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em}
+textarea,select,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+textarea{resize:vertical;min-height:58px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row > *{flex:1 1 120px;min-width:0}
+.check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);font-weight:500;letter-spacing:0}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.people button{width:100%;display:grid;grid-template-columns:12px minmax(0,1fr);gap:4px 10px;align-items:start;text-align:left;border:0;background:transparent;border-radius:8px;padding:6px 8px;cursor:pointer}
+.people button:hover{background:var(--chip)}
+.people button[aria-current="true"]{background:var(--chip);box-shadow:inset 0 0 0 1px var(--accent)}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:4px}
+.who{font-weight:600}
+.who span{font-weight:400;color:var(--muted)}
+.status{grid-column:2;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{grid-column:2;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.detail{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.detail code{font-size:12px;background:var(--chip);padding:1px 6px;border-radius:5px}
+.detail p{margin:0;font-size:13px}
+.detail .muted{color:var(--muted)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--chip);white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums}
+.pill.todo{color:var(--warn)} .pill.doing{color:var(--info)} .pill.done{color:var(--ok)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.id{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;font-size:13px}
+.log li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:13px;margin:0}
+@media (max-width:1000px){.layout,.lower{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Văn phòng Stranor Lab</h1>
+      <p>Chín nhân sự ảo đang đi lại, nhận việc, họp và làm việc. Bấm vào một người để xem họ đang làm gì, hoặc giao việc mới ở khung bên phải.</p>
+    </div>
+    <div class="controls">
+      <div class="clock" id="clock" aria-live="off">08:20<small>Ngày 1</small></div>
+      <button class="btn" id="pause" type="button">Tạm dừng</button>
+      <div class="seg" role="group" aria-label="Tốc độ">
+        <button type="button" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" data-speed="2" aria-pressed="false">2×</button>
+        <button type="button" data-speed="4" aria-pressed="false">4×</button>
+      </div>
+      <button class="btn" id="meet" type="button">Họp giao ban</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="canvas-wrap"><canvas id="office" aria-label="Sơ đồ văn phòng với các nhân viên đang làm việc"></canvas></div>
+      <p class="hint">Mỗi phút trong văn phòng bằng một giây thật. 9:00 có giao ban, 17:30 mọi người ra về. Yêu cầu mới đi vào hộp thư ở lối vào, điều phối viên lấy và giao cho người phụ trách.</p>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="assign-h">
+        <h2 id="assign-h">Giao việc</h2>
+        <form id="assign">
+          <label for="task-title">Công việc</label>
+          <textarea id="task-title" required placeholder="Ví dụ: Viết tin tuyển dụng Motion Designer"></textarea>
+          <div class="row">
+            <div>
+              <label for="task-owner">Người làm</label>
+              <select id="task-owner"></select>
+            </div>
+            <div>
+              <label for="task-money">Số tiền (₫, nếu có)</label>
+              <input id="task-money" type="text" inputmode="numeric" placeholder="0">
+            </div>
+          </div>
+          <label class="check" for="task-approval"><input id="task-approval" type="checkbox"> Cần giám đốc duyệt</label>
+          <button class="btn primary" type="submit">Gửi vào hộp thư</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="people-h">
+        <h2 id="people-h">Nhân sự</h2>
+        <div id="detail" class="detail" hidden></div>
+        <ul class="people" id="people"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <section class="lower">
+    <section class="panel" aria-labelledby="board-h">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="board-h" style="flex:0 0 auto">Bảng công việc</h2>
+        <div class="counts" id="counts" style="flex:0 1 auto"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã</th><th>Việc</th><th>Phụ trách</th><th>Trạng thái</th></tr></thead>
+          <tbody id="tasks"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="log-h">
+      <h2 id="log-h">Nhật ký văn phòng</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const W = 1200, H = 780, CELL = 10, GW = W / CELL, GH = H / CELL, R = 9;
+const cv = document.getElementById('office');
+const ctx = cv.getContext('2d');
+const bg = document.createElement('canvas');
+const bctx = bg.getContext('2d');
+const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
+const DFONT = '"Baloo 2", "Be Vietnam Pro", system-ui, sans-serif';
+
+/* ---------- helpers ---------- */
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('vi-VN') + ' ₫';
+const short = (s, n = 30) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+
+/* ---------- map ---------- */
+const walls = [
+  [0,0,1200,10],[0,770,80,10],[160,770,1040,10],[0,0,10,780],[1190,0,10,780],
+  [315,10,10,250],[10,255,190,10],[270,255,55,10],
+  [795,10,10,270],[805,275,60,10],[935,275,255,10],
+  [895,515,45,10],[1010,515,180,10],[895,525,10,245]
+];
+const GLASS = new Set([5,6,7,8,9,10]);
+const solids = walls.map(w => w.slice());
+
+const furniture = [];
+function add(f) { furniture.push(f); if (f.solid) solids.push([f.x, f.y, f.w, f.h]); return f; }
+
+const DIRECTOR_DESK = add({kind:'bossdesk', x:90, y:95, w:140, h:55, solid:true});
+add({kind:'shelf', x:16, y:120, w:28, h:110, solid:true});
+add({kind:'armchair', x:250, y:200, w:44, h:40, solid:true});
+const MGR_X = [400, 540, 680], STAFF_X = [150, 290, 430, 570, 710];
+const desks = {};
+MGR_X.forEach((x, i) => { desks[['dieu-phoi','quan-ly-du-an','ke-toan'][i]] = add({kind:'desk', x:x-55, y:305, w:110, h:50, solid:true}); });
+STAFF_X.forEach((x, i) => { desks[['nv-noi-dung','nv-marketing','nv-kinh-doanh','nv-tuyen-dung','nv-ky-thuat'][i]] = add({kind:'desk', x:x-55, y:555, w:110, h:50, solid:true}); });
+add({kind:'mtable', x:870, y:95, w:260, h:90, solid:true});
+add({kind:'tv', x:806, y:96, w:8, h:90, solid:false, base:0});
+const BOARD = add({kind:'board', x:430, y:10, w:260, h:48, solid:true, flash:0});
+const PRINTER = add({kind:'printer', x:840, y:405, w:40, h:30, solid:true, active:0});
+const MAILBOX = add({kind:'mailbox', x:30, y:680, w:36, h:36, solid:true});
+const COUNTER = add({kind:'counter', x:1150, y:535, w:40, h:230, solid:true, steam:0});
+add({kind:'rtable', x:972, y:662, w:56, h:56, solid:true});
+add({kind:'fridge', x:910, y:530, w:36, h:30, solid:true});
+[[18,272],[334,20],[766,20],[860,734],[1158,20],[300,700]].forEach(([x,y]) => add({kind:'plant', x, y, w:26, h:26, solid:true}));
+add({kind:'sofa', x:200, y:700, w:70, h:30, solid:true});
+
+const blocked = new Uint8Array(GW * GH);
+for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+  const cx = gx * CELL + 5, cy = gy * CELL + 5;
+  for (const [x, y, w, h] of solids) {
+    if (cx > x - R && cx < x + w + R && cy > y - R && cy < y + h + R) { blocked[gy * GW + gx] = 1; break; }
+  }
+}
+const cellOf = (x, y) => Math.max(0, Math.min(GH - 1, Math.floor(y / CELL))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(x / CELL)));
+const isBlockedPt = (x, y) => x < 0 || y < 0 || x >= W || y >= H || blocked[cellOf(x, y)] === 1;
+function nearestFree(c) {
+  if (!blocked[c]) return c;
+  const seen = new Uint8Array(GW * GH); const q = [c]; seen[c] = 1;
+  while (q.length) {
+    const k = q.shift(); if (!blocked[k]) return k;
+    const x = k % GW, y = (k / GW) | 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const n = ny * GW + nx; if (!seen[n]) { seen[n] = 1; q.push(n); }
+    }
+  }
+  return c;
+}
+function los(a, b) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 4));
+  for (let i = 0; i <= n; i++) { if (isBlockedPt(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; }
+  return true;
+}
+function findPath(sx, sy, tx, ty) {
+  const s = nearestFree(cellOf(sx, sy)), t = nearestFree(cellOf(tx, ty));
+  const N = GW * GH, g = new Float32Array(N).fill(1e9), f = new Float32Array(N), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const tx0 = t % GW, ty0 = (t / GW) | 0;
+  const hfn = k => { const dx = Math.abs(k % GW - tx0), dy = Math.abs(((k / GW) | 0) - ty0); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  const heap = [];
+  const push = k => { heap.push(k); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (f[heap[p]] <= f[heap[i]]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2*i+1, r = l+1; let m = i; if (l < heap.length && f[heap[l]] < f[heap[m]]) m = l; if (r < heap.length && f[heap[r]] < f[heap[m]]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  g[s] = 0; f[s] = hfn(s); push(s);
+  let found = false;
+  while (heap.length) {
+    const k = pop(); if (closed[k]) continue; closed[k] = 1;
+    if (k === t) { found = true; break; }
+    const x = k % GW, y = (k / GW) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const n = ny * GW + nx; if (blocked[n] || closed[n]) continue;
+      if (dx && dy && (blocked[y * GW + nx] || blocked[ny * GW + x])) continue;
+      const ng = g[k] + (dx && dy ? 1.414 : 1);
+      if (ng < g[n]) { g[n] = ng; f[n] = ng + hfn(n); came[n] = k; push(n); }
+    }
+  }
+  const end = {x: tx, y: ty};
+  if (!found) return [end];
+  const cells = []; for (let k = t; k !== -1; k = came[k]) cells.push(k);
+  cells.reverse();
+  const pts = [{x: sx, y: sy}, ...cells.map(k => ({x: (k % GW) * CELL + 5, y: ((k / GW) | 0) * CELL + 5})), end];
+  const out = []; let i = 0;
+  while (i < pts.length - 1) {
+    let j = pts.length - 1;
+    while (j > i + 1 && !los(pts[i], pts[j])) j--;
+    out.push(pts[j]); i = j;
+  }
+  return out;
+}
+
+/* ---------- places ---------- */
+const ENTRY = {x:120, y:774};
+const SPOT = {
+  mailbox: {x:48, y:742, face:'up'},
+  board: {x:560, y:82, face:'up'},
+  printer: {x:860, y:456, face:'up'},
+  boss: {x:160, y:182, face:'up'}
+};
+const PANTRY = [
+  {x:1120, y:585, face:'right'}, {x:1120, y:650, face:'right'}, {x:948, y:690, face:'right'},
+  {x:1052, y:690, face:'left'}, {x:1080, y:742, face:'up'}, {x:1000, y:610, face:'down'}
+];
+const pantryTaken = new Set();
+const MEET = [
+  {x:845, y:140, face:'right', dx:8, dy:0},
+  {x:910, y:82, face:'down', dx:0, dy:8}, {x:970, y:82, face:'down', dx:0, dy:8},
+  {x:1030, y:82, face:'down', dx:0, dy:8}, {x:1090, y:82, face:'down', dx:0, dy:8},
+  {x:910, y:202, face:'up', dx:0, dy:-6}, {x:970, y:202, face:'up', dx:0, dy:-6},
+  {x:1030, y:202, face:'up', dx:0, dy:-6}, {x:1090, y:202, face:'up', dx:0, dy:-6}
+];
+
+/* ---------- people ---------- */
+const PEOPLE = [
+  {id:'giam-doc', name:'Minh', role:'Giám đốc', shirt:'#2d3e66', hair:'#231c18', style:'short', screen:'none',
+   duty:'Đặt mục tiêu, sắp ưu tiên, cho ý kiến duyệt việc lớn. Quyết định cuối thuộc về chủ doanh nghiệp.'},
+  {id:'dieu-phoi', name:'An', role:'Điều phối', shirt:'#c4553a', hair:'#3b2a20', style:'bun', screen:'list',
+   duty:'Lấy yêu cầu ở hộp thư, xin duyệt khi cần và giao cho đúng người.'},
+  {id:'quan-ly-du-an', name:'Khoa', role:'Quản lý dự án', shirt:'#3a7d5c', hair:'#1c1a1a', style:'short', screen:'kanban',
+   duty:'Nhận kết quả, cập nhật bảng công việc, theo dõi hạn chót.'},
+  {id:'ke-toan', name:'Thảo', role:'Kế toán', shirt:'#7a4c9c', hair:'#4a2f22', style:'long', screen:'sheet',
+   duty:'In phiếu, ghi sổ thu chi, theo dõi ngân sách và báo giá.'},
+  {id:'nv-noi-dung', name:'Vy', role:'Nội dung', shirt:'#d39a2b', hair:'#2a1d17', style:'long', screen:'doc',
+   duty:'Viết tin tuyển dụng, bản tin, email và câu chữ trên website.'},
+  {id:'nv-marketing', name:'Duy', role:'Marketing & SEO', shirt:'#cf4a7c', hair:'#5a3a24', style:'spiky', screen:'chart',
+   duty:'Lịch đăng mạng xã hội, SEO trang chủ, chiến dịch quảng cáo.'},
+  {id:'nv-kinh-doanh', name:'Hà', role:'Kinh doanh', shirt:'#2f86b5', hair:'#201816', style:'bun', screen:'sheet',
+   duty:'Tìm doanh nghiệp khách hàng, soạn thư chào hàng, theo dõi khách.'},
+  {id:'nv-tuyen-dung', name:'Ngọc', role:'Tuyển dụng & CSKH', shirt:'#5d8a2d', hair:'#3a241a', style:'long', screen:'cards',
+   duty:'Lọc hồ sơ ứng viên, soạn câu hỏi phỏng vấn, trả lời khách.'},
+  {id:'nv-ky-thuat', name:'Tú', role:'Kỹ thuật', shirt:'#434b57', hair:'#111', style:'spiky', screen:'code',
+   duty:'Sửa website, đăng tin lên trang việc làm, tối ưu tốc độ.'}
+];
+
+const Office = {
+  minutes: 8 * 60 + 20, day: 1, speed: 1, paused: false,
+  inbox: [], pmInbox: [], moneyInbox: [], tasks: [], nextId: 5,
+  meeting: null, meetingDone: false, closed: false, nextTaskT: 35, selected: null
+};
+
+class Agent {
+  constructor(d, i) {
+    Object.assign(this, d);
+    this.idx = i;
+    if (d.id === 'giam-doc') {
+      this.home = {x:160, y:82, face:'down', dx:0, dy:10};
+      this.front = {...SPOT.boss};
+      this.desk = DIRECTOR_DESK;
+    } else {
+      this.desk = desks[d.id];
+      const cx = this.desk.x + 55, sy = this.desk.y + this.desk.h + 17;
+      this.home = {x:cx, y:sy, face:'up', dx:0, dy:-6};
+      this.front = {x:cx + 42, y:sy, face:'left'};
+    }
+    this.desk.owner = this;
+    this.x = ENTRY.x; this.y = ENTRY.y; this.face = 'up';
+    this.queue = []; this.cur = null; this.path = null; this.tasks = [];
+    this.bubble = null; this.anim = Math.random() * 10; this.moving = false; this.sitting = false;
+    this.seat = null; this.carry = false; this.hidden = true; this.flow = null; this.working = false;
+    this.idleT = rand(6, 18); this.label = '';
+  }
+  go(target, o = {}) { this.queue.push({type:'go', target, ...o}); return this; }
+  goHome() { return this.go(() => this.home, {face: this.home.face, label: 'Về chỗ ngồi', seat: this.home}); }
+  wait(t, o = {}) { this.queue.push({type:'wait', t, ...o}); return this; }
+  say(text, t = 2.4, o = {}) { return this.wait(t, {say: text, ...o}); }
+  run(fn) { this.queue.push({type:'do', fn}); return this; }
+  speak(text, t = 2.6) { this.bubble = {text, t}; }
+  cancel() {
+    if (this.flow && this.flow.onCancel) this.flow.onCancel();
+    this.flow = null; this.queue = []; this.cur = null; this.path = null; this.moving = false; this.carry = false;
+  }
+  atHome() { return Math.abs(this.x - this.home.x) < 2 && Math.abs(this.y - this.home.y) < 2; }
+  start(c) {
+    if (c.label) this.label = c.label;
+    if (c.type === 'go') {
+      const t = typeof c.target === 'function' ? c.target() : c.target;
+      c.dest = t; this.sitting = false; this.seat = null;
+      this.path = findPath(this.x, this.y, t.x, t.y);
+      if (c.face === undefined && t.face) c.face = t.face;
+    } else if (c.type === 'wait' && c.say) this.speak(c.say, c.t + 0.2);
+  }
+  update(dt) {
+    this.anim += dt;
+    if (this.bubble) { this.bubble.t -= dt; if (this.bubble.t <= 0) this.bubble = null; }
+    if (!this.cur && this.queue.length) { this.cur = this.queue.shift(); this.start(this.cur); }
+    const c = this.cur;
+    if (c) {
+      if (c.type === 'go') {
+        let step = 72 * dt;
+        this.moving = true;
+        while (step > 0 && this.path && this.path.length) {
+          const p = this.path[0], dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy);
+          if (d > 0.01) this.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+          if (d <= step) { this.x = p.x; this.y = p.y; step -= d; this.path.shift(); }
+          else { this.x += dx / d * step; this.y += dy / d * step; step = 0; }
+        }
+        if (!this.path || !this.path.length) {
+          this.moving = false;
+          if (c.faceTo) { const o = c.faceTo; const dx = o.x - this.x, dy = o.y - this.y; this.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+          else if (c.face) this.face = c.face;
+          if (c.seat) { this.sitting = true; this.seat = c.seat; }
+          this.cur = null;
+        }
+      } else if (c.type === 'wait') { c.t -= dt; if (c.t <= 0) this.cur = null; }
+      else if (c.type === 'do') { c.fn(this); this.cur = null; }
+      return;
+    }
+    if (this.hidden) return;
+    this.label = '';
+    this.idle(dt);
+  }
+  idle(dt) {
+    this.working = false;
+    if (Office.meeting || Office.closed) return;
+    if (!this.atHome()) { this.goHome(); return; }
+    this.sitting = true; this.seat = this.home; this.face = this.home.face;
+    if (this.id === 'dieu-phoi' && Office.inbox.length) { processTask(this, Office.inbox.shift()); return; }
+    if (this.id === 'quan-ly-du-an' && Office.pmInbox.length) { updateBoard(this, Office.pmInbox.shift()); return; }
+    if (this.id === 'ke-toan' && Office.moneyInbox.length) { recordMoney(this, Office.moneyInbox.shift()); return; }
+    const t = this.tasks[0];
+    this.idleT -= dt;
+    if (t) {
+      this.working = true;
+      t.progress = Math.min(100, t.progress + dt * 100 / t.dur);
+      if (t.progress >= 100) { finishTask(this, t); return; }
+      if (this.idleT <= 0) { this.idleT = rand(40, 75); if (Math.random() < 0.3) coffeeBreak(this); }
+      return;
+    }
+    if (this.idleT <= 0) {
+      this.idleT = rand(14, 28);
+      const r = Math.random();
+      if (this.id === 'giam-doc' && r < 0.4) walkAround(this);
+      else if (r < 0.42) coffeeBreak(this);
+      else if (r < 0.72) chat(this);
+      else this.speak(pick(this.id === 'giam-doc' ? ['Xem báo cáo doanh thu…', 'Kế hoạch quý tới…', 'Đọc đề xuất của phòng kinh doanh'] : ['Đang trống việc, nhận thêm được', 'Sắp xếp lại tài liệu', 'Đọc lại quy trình văn phòng']), 2.8);
+    }
+  }
+  status() {
+    if (this.hidden) return Office.closed ? 'Đã về nhà' : 'Đang trên đường tới';
+    if (Office.meeting) return 'Đang họp giao ban';
+    if ((this.cur || this.queue.length) && this.label) return this.label;
+    if (this.tasks[0]) return 'Đang làm ' + this.tasks[0].id + ': ' + this.tasks[0].title;
+    return this.id === 'giam-doc' ? 'Ở phòng giám đốc' : 'Sẵn sàng nhận việc';
+  }
+}
+const agents = PEOPLE.map((p, i) => new Agent(p, i));
+const byId = id => agents.find(a => a.id === id);
+
+function frontOf(o) {
+  if (!o.hidden && o.sitting && o.atHome()) return o.front;
+  const side = o.x < 600 ? 30 : -30;
+  const k = nearestFree(cellOf(o.x + side, o.y + 4));
+  return {x: (k % GW) * CELL + 5, y: ((k / GW) | 0) * CELL + 5};
+}
+
+/* ---------- work flows ---------- */
+function log(text, who) {
+  const li = document.createElement('li');
+  li.innerHTML = `<time>${clockStr()}</time><span>${who ? `<b style="color:${who.shirt}">${esc(who.name)}</b> ` : ''}${esc(text)}</span>`;
+  logEl.prepend(li);
+  while (logEl.children.length > 60) logEl.lastChild.remove();
+}
+function newTask(title, owner, o = {}) {
+  const t = {id: 'CV-' + String(Office.nextId++).padStart(3, '0'), title, owner, progress: 0, dur: o.dur || rand(28, 50),
+    approval: !!o.approval, money: o.money || null, status: 'Mới', assigned: false};
+  Office.tasks.push(t);
+  return t;
+}
+function processTask(a, task) {
+  task.status = 'Đang phân công';
+  a.flow = {onCancel: () => { if (!task.assigned) { task.status = 'Mới'; Office.inbox.unshift(task); } }};
+  a.go(SPOT.mailbox, {label: 'Ra hộp thư lấy yêu cầu ' + task.id})
+   .run(() => { a.carry = true; log(`nhận yêu cầu ${task.id}: ${task.title}`, a); })
+   .say('Có yêu cầu mới!', 1.2);
+  if (task.approval) {
+    const d = byId('giam-doc');
+    a.go(() => frontOf(d), {faceTo: d, label: 'Xin giám đốc duyệt ' + task.id})
+     .say('Xin duyệt: ' + short(task.title, 34), 2.4)
+     .run(() => {
+       task.approved = true;
+       d.speak(task.money ? `Đồng ý, giữ trong ${fmt(task.money.amount)}. Báo chủ doanh nghiệp xác nhận.` : 'Đồng ý. Gửi chủ doanh nghiệp xem lại nhé.', 3);
+       log(`đề xuất duyệt ${task.id}, chờ chủ doanh nghiệp xác nhận`, d);
+     })
+     .wait(2.8, {label: 'Chờ ý kiến giám đốc'});
+  }
+  const o = byId(task.owner);
+  a.go(() => frontOf(o), {faceTo: o, label: `Giao ${task.id} cho ${o.name}`})
+   .say(`${o.name} ơi, việc mới: ${short(task.title, 32)}`, 2.4)
+   .run(() => {
+     a.carry = false; task.assigned = true; task.status = 'Đang làm'; o.tasks.push(task);
+     o.speak('Nhận việc!', 2); log(`giao ${task.id} cho ${o.name} (${o.role})`, a); a.flow = null;
+   });
+}
+function finishTask(a, t) {
+  a.tasks.shift(); t.status = 'Chờ cập nhật'; a.working = false;
+  log(`hoàn thành ${t.id}: ${t.title}`, a);
+  const pm = byId('quan-ly-du-an');
+  if (a === pm) { Office.pmInbox.push(t); a.speak('Xong rồi!', 2); return; }
+  a.carry = true;
+  a.flow = {onCancel: () => { Office.pmInbox.push(t); }};
+  a.go(() => frontOf(pm), {faceTo: pm, label: 'Nộp kết quả ' + t.id})
+   .say(`${pm.name} ơi, xong "${short(t.title, 26)}" rồi`, 2.4)
+   .run(() => { a.carry = false; Office.pmInbox.push(t); pm.speak('Ok, để mình cập nhật bảng.', 2.4); a.flow = null; });
+}
+function updateBoard(pm, t) {
+  pm.flow = {onCancel: () => { Office.pmInbox.unshift(t); }};
+  pm.go(SPOT.board, {label: 'Cập nhật bảng công việc'})
+   .wait(2.6, {say: `${t.id} → Xong`})
+   .run(() => {
+     t.status = 'Xong'; t.doneAt = clockStr(); BOARD.flash = 1.6; pm.flow = null;
+     log(`chuyển ${t.id} sang Xong`, pm);
+     if (t.money) Office.moneyInbox.push(t);
+   });
+}
+function recordMoney(k, t) {
+  k.flow = {onCancel: () => { Office.moneyInbox.unshift(t); }};
+  k.go(SPOT.printer, {label: 'In phiếu ' + (t.money.kind === 'thu' ? 'thu' : 'chi')})
+   .run(() => { PRINTER.active = 2.2; })
+   .wait(2.2, {label: 'In phiếu'})
+   .goHome()
+   .say(`Ghi sổ ${t.money.kind} ${fmt(t.money.amount)}`, 2.6, {label: 'Ghi sổ thu chi'})
+   .run(() => { t.booked = true; k.flow = null; log(`ghi phiếu ${t.money.kind} ${fmt(t.money.amount)} cho ${t.id}`, k); });
+}
+function coffeeBreak(a) {
+  const free = PANTRY.map((s, i) => i).filter(i => !pantryTaken.has(i));
+  if (!free.length) return;
+  const i = pick(free); pantryTaken.add(i);
+  a.flow = {onCancel: () => pantryTaken.delete(i)};
+  a.go(PANTRY[i], {label: 'Nghỉ giải lao ở pantry'})
+   .run(() => { if (PANTRY[i].face === 'right') COUNTER.steam = 3; })
+   .say(pick(['Cà phê sữa đá nhé', 'Nghỉ năm phút', 'Ai uống trà không?', 'Pha cà phê đã', 'Lấy cốc nước']), rand(3.5, 5.5))
+   .run(() => { pantryTaken.delete(i); a.flow = null; });
+}
+const CHAT = [
+  ['Bạn xem giúp bản nháp này nhé?', 'Ok, để mình đọc.'],
+  ['Khách hỏi giá gói nổi bật?', 'Bên kế toán có bảng giá rồi.'],
+  ['Trưa nay ăn cơm tấm không?', 'Đi luôn!'],
+  ['Tin Senior UI lên web chưa?', 'Chiều nay lên.'],
+  ['Tuần này ứng viên đông hơn đấy', 'Chiến dịch LinkedIn có hiệu quả.'],
+  ['Mai giao ban sớm 10 phút nhé', 'Mình nhớ rồi.']
+];
+function chat(a) {
+  const others = agents.filter(o => o !== a && !o.hidden && o.atHome() && !o.cur && !o.queue.length);
+  if (!others.length) return;
+  const o = pick(others), [q, r] = pick(CHAT);
+  a.go(() => frontOf(o), {faceTo: o, label: 'Trao đổi với ' + o.name}).say(q, 2.4).run(() => o.speak(r, 2.4)).wait(2.4);
+}
+function walkAround(d) {
+  const staff = agents.filter(o => o.id.startsWith('nv-') && o.atHome() && !o.hidden);
+  if (!staff.length) return;
+  const o = pick(staff);
+  d.go(() => frontOf(o), {faceTo: o, label: 'Đi một vòng văn phòng'})
+   .say(pick(['Việc ổn không?', 'Cần hỗ trợ gì cứ nói nhé.', 'Làm tốt lắm!', 'Nhớ nghỉ giải lao nhé']), 2.4)
+   .run(() => o.speak(pick(['Ổn ạ!', 'Sắp xong rồi.', 'Cảm ơn giám đốc!']), 2.2)).wait(2.2);
+}
+function startMeeting() {
+  if (Office.meeting || Office.closed) return;
+  Office.meeting = {phase: 'gather', t: 0, idx: 0, next: 0, lines: null};
+  Office.meetingDone = true;
+  log('Bắt đầu họp giao ban, mọi người vào phòng họp');
+  agents.forEach((a, i) => {
+    a.cancel(); a.sitting = false;
+    if (a.hidden) return;
+    a.go(MEET[i], {face: MEET[i].face, label: 'Đi họp giao ban', seat: MEET[i]});
+  });
+}
+function meetingLines() {
+  const c = counts(), L = [];
+  const d = byId('giam-doc'), pm = byId('quan-ly-du-an'), k = byId('ke-toan'), dp = byId('dieu-phoi');
+  L.push([d, 'Chào cả nhà, bắt đầu giao ban!']);
+  L.push([pm, `Đang làm ${c.doing} việc, chờ phân công ${c.todo}, đã xong ${c.done}.`]);
+  const thu = Office.tasks.filter(t => t.booked && t.money.kind === 'thu').reduce((s, t) => s + t.money.amount, 0);
+  const chi = Office.tasks.filter(t => t.booked && t.money.kind === 'chi').reduce((s, t) => s + t.money.amount, 0);
+  L.push([k, `Đã ghi thu ${fmt(thu)}, chi ${fmt(chi)}.`]);
+  agents.filter(a => a.id.startsWith('nv-')).forEach(a => {
+    const t = a.tasks[0];
+    L.push([a, t ? `Đang làm "${short(t.title, 28)}", được ${Math.round(t.progress)}%.` : 'Mình đang trống, nhận thêm việc được.']);
+  });
+  L.push([dp, Office.inbox.length ? `Còn ${Office.inbox.length} yêu cầu, họp xong mình chia ngay.` : 'Hộp thư đang trống.']);
+  L.push([d, 'Cảm ơn mọi người. Làm việc thôi!']);
+  return L;
+}
+function updateMeeting(dt) {
+  const m = Office.meeting; if (!m) return;
+  m.t += dt;
+  if (m.phase === 'gather') {
+    const present = agents.filter(a => !a.hidden);
+    if (present.every(a => !a.cur && !a.queue.length) || m.t > 20) { m.phase = 'talk'; m.lines = meetingLines(); m.next = 0.6; }
+  } else if (m.phase === 'talk') {
+    m.next -= dt;
+    if (m.next <= 0) {
+      if (m.idx < m.lines.length) { const [a, text] = m.lines[m.idx++]; a.speak(text, 2.5); m.next = 2.6; }
+      else { Office.meeting = null; log('Kết thúc giao ban'); }
+    }
+  }
+}
+function closeOffice() {
+  Office.closed = true;
+  log('17:30, hết giờ làm. Mọi người ra về');
+  agents.forEach((a, i) => { a.cancel(); a.wait(i * 0.6).go(ENTRY, {label: 'Ra về'}).run(() => { a.hidden = true; }); });
+}
+function openOffice() {
+  Office.day++; Office.minutes = 8 * 60 + 20; Office.closed = false; Office.meetingDone = false;
+  log(`Ngày ${Office.day} bắt đầu`);
+  arrive();
+}
+function arrive() {
+  agents.forEach((a, i) => {
+    a.x = ENTRY.x; a.y = ENTRY.y; a.hidden = true; a.sitting = false;
+    a.wait(i * 1.6 + rand(0, 1)).run(() => { a.hidden = false; }).goHome();
+  });
+}
+function counts() {
+  let todo = 0, doing = 0, done = 0;
+  for (const t of Office.tasks) { if (t.status === 'Xong') done++; else if (t.status === 'Mới' || t.status === 'Đang phân công') todo++; else doing++; }
+  return {todo, doing, done};
+}
+
+/* ---------- task sources ---------- */
+const TEMPLATES = [
+  ['Viết tin tuyển dụng Motion Designer', 'nv-noi-dung'],
+  ['Biên tập bản tin việc làm tuần này', 'nv-noi-dung'],
+  ['Viết email chào mừng ứng viên mới', 'nv-noi-dung'],
+  ['Lên lịch đăng LinkedIn tháng 12', 'nv-marketing'],
+  ['Chạy thử quảng cáo LinkedIn', 'nv-marketing', {approval: true, money: {kind: 'chi', amount: 8000000}}],
+  ['Viết bài SEO "Việc remote cho designer"', 'nv-marketing'],
+  ['Soạn email chào hàng gói doanh nghiệp', 'nv-kinh-doanh'],
+  ['Chốt gói tin nổi bật với khách mới', 'nv-kinh-doanh', {money: {kind: 'thu', amount: 3500000}}],
+  ['Cập nhật danh sách khách tiềm năng', 'nv-kinh-doanh'],
+  ['Soạn câu hỏi phỏng vấn AI Engineer', 'nv-tuyen-dung'],
+  ['Trả lời 8 câu hỏi của ứng viên', 'nv-tuyen-dung'],
+  ['Cập nhật FAQ cho doanh nghiệp', 'nv-tuyen-dung'],
+  ['Sửa lỗi hiển thị trên điện thoại', 'nv-ky-thuat'],
+  ['Thêm bộ lọc theo mức lương', 'nv-ky-thuat'],
+  ['Gia hạn hosting và tên miền', 'ke-toan', {money: {kind: 'chi', amount: 450000}}],
+  ['Đối soát thu chi tuần', 'ke-toan'],
+  ['Lập kế hoạch ra mắt gói doanh nghiệp', 'quan-ly-du-an']
+];
+function randomTask() {
+  const [title, owner, o] = pick(TEMPLATES);
+  const t = newTask(title, owner, o || {});
+  Office.inbox.push(t);
+  log(`Hộp thư nhận yêu cầu ${t.id}: ${t.title}`);
+}
+function seed() {
+  const pre = [
+    ['Viết tin tuyển dụng Senior UI Designer', 'nv-noi-dung', 35],
+    ['Đăng 3 tin mới lên trang việc làm', 'nv-ky-thuat', 55],
+    ['Sàng lọc 12 hồ sơ Product Designer', 'nv-tuyen-dung', 20]
+  ];
+  Office.nextId = 2;
+  [['Kiểm tra SEO và tốc độ tải trang chủ', 'nv-marketing', {}], ['Soạn bảng giá các gói đăng tin', 'ke-toan', {approval: true}], ['Lập danh sách 20 doanh nghiệp tiềm năng', 'nv-kinh-doanh', {}]]
+    .forEach(([ti, ow, o]) => Office.inbox.push(newTask(ti, ow, o)));
+  pre.forEach(([ti, ow, p]) => { const t = newTask(ti, ow); t.progress = p; t.status = 'Đang làm'; t.assigned = true; byId(ow).tasks.push(t); });
+  log('Văn phòng mở cửa, mọi người đang đến');
+  arrive();
+}
+
+/* ---------- drawing: static floor ---------- */
+function drawStatic(c) {
+  c.fillStyle = '#39414a'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#dcbd90'; c.fillRect(10, 10, 1180, 760);
+  c.strokeStyle = 'rgba(120,80,40,.13)'; c.lineWidth = 1;
+  for (let y = 22; y < 770; y += 24) {
+    c.beginPath(); c.moveTo(10, y + .5); c.lineTo(1190, y + .5); c.stroke();
+    const off = (y * 37) % 160;
+    for (let x = 10 + off; x < 1190; x += 160) { c.beginPath(); c.moveTo(x + .5, y - 24); c.lineTo(x + .5, y); c.stroke(); }
+  }
+  c.fillStyle = '#9fb0c6'; c.fillRect(10, 10, 305, 245);
+  c.fillStyle = '#8496af'; rr(c, 70, 165, 180, 70, 6); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; rr(c, 78, 173, 164, 54, 4); c.stroke();
+  c.fillStyle = '#a7bcab'; c.fillRect(805, 10, 385, 265);
+  c.fillStyle = 'rgba(255,255,255,.08)';
+  for (let x = 805; x < 1190; x += 14) c.fillRect(x, 10, 7, 265);
+  for (let y = 525; y < 770; y += 20) for (let x = 905; x < 1190; x += 20) {
+    c.fillStyle = ((x + y) / 20) % 2 ? '#e8e3d8' : '#d8d0c0'; c.fillRect(x, y, 20, 20);
+  }
+  c.fillStyle = '#6b4f3a'; rr(c, 84, 748, 72, 20, 4); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.font = `600 10px ${FONT}`; c.textAlign = 'center'; c.fillText('WELCOME', 120, 762);
+  c.fillStyle = 'rgba(70,90,80,.18)'; rr(c, 120, 668, 170, 80, 10); c.fill();
+  walls.forEach((w, i) => {
+    if (GLASS.has(i)) {
+      c.fillStyle = 'rgba(205,230,240,.7)'; c.fillRect(w[0], w[1], w[2], w[3]);
+      c.strokeStyle = '#6e8798'; c.lineWidth = 1.5; c.strokeRect(w[0] + .75, w[1] + .75, w[2] - 1.5, w[3] - 1.5);
+    } else { c.fillStyle = '#39414a'; c.fillRect(w[0], w[1], w[2], w[3]); }
+  });
+  c.fillStyle = '#bfe3f2';
+  [[24, 300], [366, 60], [700, 60], [820, 330], [1000, 180]].forEach(([x, w]) => c.fillRect(x, 2, w, 6));
+  c.fillRect(2, 300, 6, 120); c.fillRect(2, 460, 6, 160); c.fillRect(1192, 300, 6, 180);
+  c.font = `700 12px ${DFONT}`; c.textAlign = 'left'; c.fillStyle = 'rgba(30,40,50,.38)';
+  const label = (t, x, y) => { c.save(); c.letterSpacing = '2px'; c.fillText(t, x, y); c.restore(); };
+  label('PHÒNG GIÁM ĐỐC', 22, 248); label('PHÒNG HỌP', 1092, 268); label('PANTRY', 1100, 762);
+  label('KHU LÀM VIỆC', 340, 285); label('LỐI VÀO', 170, 762);
+}
+
+/* ---------- drawing: furniture ---------- */
+function screenContent(c, x, y, w, h, kind, on, t, seed) {
+  if (!on) { c.fillStyle = '#1b2230'; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(x + 3, y + 2, w * .35, h - 4); return; }
+  const r = i => { const s = Math.sin((i + seed) * 12.9898) * 43758.5453; return s - Math.floor(s); };
+  if (kind === 'code') {
+    c.fillStyle = '#16202e'; c.fillRect(x, y, w, h);
+    const sc = Math.floor(t * 3);
+    for (let i = 0; i < 6; i++) { const k = i + sc; const ind = (k % 3) * 4; let cx = x + 3 + ind;
+      ['#7fd1ff', '#ffcf6e', '#9be59b', '#f59ac7'].forEach((col, j) => { const len = 4 + r(k * 4 + j) * 9; if (cx + len < x + w - 2) { c.fillStyle = col; c.fillRect(cx, y + 3 + i * 4.6, len, 2.2); cx += len + 2; } }); }
+  } else if (kind === 'doc' || kind === 'list') {
+    c.fillStyle = '#f6f7fb'; c.fillRect(x, y, w, h);
+    const lines = 6, prog = (t * 1.5) % (lines + 2);
+    for (let i = 0; i < lines; i++) { const full = i < Math.floor(prog); const len = (w - 10) * (full ? .6 + r(i) * .4 : (i === Math.floor(prog) ? (prog % 1) : 0));
+      if (kind === 'list') { c.fillStyle = i < prog - 1 ? '#3a9a63' : '#b9c0cc'; c.fillRect(x + 3, y + 3 + i * 4.6, 2.4, 2.4); }
+      c.fillStyle = '#8a93a3'; c.fillRect(x + (kind === 'list' ? 8 : 4), y + 3.5 + i * 4.6, len, 1.8); }
+    if (Math.floor(t * 2) % 2) { c.fillStyle = '#2c5fa8'; c.fillRect(x + 4 + (w - 10) * (prog % 1), y + 2.5 + Math.floor(prog) * 4.6, 1, 4); }
+  } else if (kind === 'chart') {
+    c.fillStyle = '#fdf6fa'; c.fillRect(x, y, w, h);
+    for (let i = 0; i < 7; i++) { const v = .35 + .5 * (Math.sin(t * 1.3 + i * .9) * .5 + .5) * (i + 3) / 9; c.fillStyle = i === 6 ? '#cf4a7c' : '#e8a6c0'; c.fillRect(x + 4 + i * ((w - 8) / 7), y + h - 3 - v * (h - 6), (w - 8) / 7 - 2, v * (h - 6)); }
+  } else if (kind === 'sheet') {
+    c.fillStyle = '#f7fbf7'; c.fillRect(x, y, w, h);
+    c.strokeStyle = '#bcd3c0'; c.lineWidth = .6;
+    for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(x, y + i * h / 6); c.lineTo(x + w, y + i * h / 6); c.stroke(); }
+    for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(x + j * w / 4, y); c.lineTo(x + j * w / 4, y + h); c.stroke(); }
+    const hl = Math.floor(t * 2) % 20; c.fillStyle = 'rgba(58,154,99,.45)'; c.fillRect(x + (hl % 4) * w / 4, y + (Math.floor(hl / 4) % 6) * h / 6, w / 4, h / 6);
+  } else if (kind === 'cards') {
+    c.fillStyle = '#eef4ea'; c.fillRect(x, y, w, h);
+    for (let i = 0; i < 3; i++) { const cx = x + 3 + i * ((w - 6) / 3); c.fillStyle = '#fff'; c.fillRect(cx, y + 3, (w - 6) / 3 - 3, h - 6);
+      c.fillStyle = ['#5d8a2d', '#d39a2b', '#2f86b5'][i]; c.beginPath(); c.arc(cx + ((w - 6) / 3 - 3) / 2, y + 9, 3.2, 0, 7); c.fill();
+      c.fillStyle = '#b9c0cc'; c.fillRect(cx + 2, y + 15, (w - 6) / 3 - 7, 1.6); c.fillRect(cx + 2, y + 19, (w - 6) / 3 - 10, 1.6);
+      if (i === Math.floor(t) % 3) { c.strokeStyle = '#5d8a2d'; c.lineWidth = 1.2; c.strokeRect(cx, y + 3, (w - 6) / 3 - 3, h - 6); } }
+  } else if (kind === 'kanban') {
+    c.fillStyle = '#f2f6f3'; c.fillRect(x, y, w, h);
+    const cols = ['#f1c27b', '#8fb5ea', '#8fd1a6'];
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - (j === 2 ? 0 : (Math.floor(t / 2) + j) % 2); i++) { c.fillStyle = cols[j]; c.fillRect(x + 3 + j * (w - 4) / 3, y + 3 + i * 7, (w - 4) / 3 - 3, 5); }
+  }
+}
+function drawDesk(c, d, t) {
+  const o = d.owner, on = o && !o.hidden && o.sitting && o.atHome() && !Office.closed;
+  c.fillStyle = 'rgba(0,0,0,.12)'; rr(c, d.x + 3, d.y + 6, d.w, d.h, 4); c.fill();
+  c.fillStyle = '#8a6a48'; rr(c, d.x, d.y + d.h - 14, d.w, 14, 3); c.fill();
+  c.fillStyle = '#c9a477'; rr(c, d.x, d.y, d.w, d.h - 10, 4); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(d.x + 4, d.y + 3, d.w - 8, 2);
+  const dual = o && o.screen === 'code';
+  const mons = dual ? [d.x + d.w / 2 - 50, d.x + d.w / 2 + 2] : [d.x + d.w / 2 - 26];
+  mons.forEach((mx, i) => {
+    c.fillStyle = '#3a3f46'; c.fillRect(mx + 22, d.y + 10, 8, 8);
+    c.fillStyle = '#23272e'; rr(c, mx, d.y - 22, 52, 34, 3); c.fill();
+    screenContent(c, mx + 3, d.y - 19, 46, 28, o ? o.screen : 'doc', on, t + i * 3, o ? o.idx * 7 + i : 0);
+    if (on) { c.fillStyle = 'rgba(150,200,255,.12)'; c.beginPath(); c.ellipse(mx + 26, d.y + 16, 30, 8, 0, 0, 7); c.fill(); }
+  });
+  c.fillStyle = '#e9e5dc'; rr(c, d.x + d.w / 2 - 20, d.y + 22, 40, 9, 2); c.fill();
+  c.fillStyle = '#fff'; c.save(); c.translate(d.x + 14, d.y + 16); c.rotate(-.15); c.fillRect(0, 0, 18, 22); c.fillStyle = '#c8ced8'; c.fillRect(3, 4, 12, 1.5); c.fillRect(3, 8, 10, 1.5); c.restore();
+  c.fillStyle = o ? o.shirt : '#999'; c.beginPath(); c.arc(d.x + d.w - 14, d.y + 22, 5, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(d.x + d.w - 14, d.y + 22, 3, 0, 7); c.fill();
+}
+function drawBossDesk(c, d, t) {
+  const o = d.owner, on = o && o.sitting && o.atHome();
+  c.fillStyle = 'rgba(0,0,0,.14)'; rr(c, d.x + 4, d.y + 6, d.w, d.h, 5); c.fill();
+  c.fillStyle = '#4b3424'; rr(c, d.x, d.y + d.h - 14, d.w, 14, 4); c.fill();
+  c.fillStyle = '#6e4c33'; rr(c, d.x, d.y, d.w, d.h - 10, 5); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(d.x + 5, d.y + 3, d.w - 10, 2);
+  c.fillStyle = '#b8bec8'; rr(c, d.x + d.w / 2 - 22, d.y + 4, 44, 16, 2); c.fill();
+  c.fillStyle = on ? '#cfe4ff' : '#8a96a8'; c.fillRect(d.x + d.w / 2 - 2, d.y + 9, 4, 4);
+  c.fillStyle = '#f4f1e8'; c.fillRect(d.x + 14, d.y + 12, 22, 16);
+  c.fillStyle = '#2b2b2b'; rr(c, d.x + d.w - 44, d.y + 24, 34, 8, 2); c.fill();
+  c.fillStyle = '#e8d9a8'; c.font = `700 6.5px ${FONT}`; c.textAlign = 'center'; c.fillText('GIÁM ĐỐC', d.x + d.w - 27, d.y + 30.5);
+}
+function drawChair(c, x, y, face, col) {
+  c.fillStyle = col;
+  if (face === 'up') { rr(c, x - 14, y - 20, 28, 18, 5); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x - 10, y - 17, 20, 2); }
+  else if (face === 'down') { rr(c, x - 15, y - 42, 30, 26, 6); c.fill(); }
+  else { const s = face === 'right' ? -1 : 1; rr(c, x + s * 10 - 4, y - 34, 8, 30, 4); c.fill(); }
+}
+function drawFurniture(c, f, t) {
+  switch (f.kind) {
+    case 'desk': return drawDesk(c, f, t);
+    case 'bossdesk': return drawBossDesk(c, f, t);
+    case 'chair': return drawChair(c, f.x, f.y, f.face, f.col);
+    case 'shelf':
+      c.fillStyle = '#5a3f2c'; c.fillRect(f.x, f.y, f.w, f.h);
+      for (let i = 0; i < 5; i++) { ['#c4553a', '#2f86b5', '#d39a2b', '#3a7d5c'].forEach((col, j) => { c.fillStyle = col; c.fillRect(f.x + 4 + j * 5, f.y + 6 + i * 21, 4, 14 - (j % 2) * 3); }); }
+      return;
+    case 'armchair':
+      c.fillStyle = '#6b7b98'; rr(c, f.x, f.y, f.w, f.h, 8); c.fill(); c.fillStyle = '#7f90ad'; rr(c, f.x + 6, f.y + 4, f.w - 12, f.h - 10, 6); c.fill(); return;
+    case 'sofa':
+      c.fillStyle = '#4f6b5f'; rr(c, f.x, f.y, f.w, f.h, 8); c.fill(); c.fillStyle = '#5f7f71'; rr(c, f.x + 4, f.y + 8, f.w - 8, f.h - 10, 5); c.fill(); return;
+    case 'mtable':
+      c.fillStyle = 'rgba(0,0,0,.12)'; rr(c, f.x + 4, f.y + 6, f.w, f.h, 40); c.fill();
+      c.fillStyle = '#e0c49a'; rr(c, f.x, f.y, f.w, f.h, 40); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.2)'; rr(c, f.x + 20, f.y + 8, f.w - 40, 6, 3); c.fill();
+      [[910, 108], [1030, 108], [970, 160], [1090, 160]].forEach(([x, y]) => { c.fillStyle = '#c3c8d0'; rr(c, x - 12, y - 6, 24, 14, 2); c.fill(); });
+      c.fillStyle = '#fff'; c.fillRect(980, 120, 26, 18); c.fillStyle = '#c8ced8'; c.fillRect(984, 125, 18, 1.5); c.fillRect(984, 130, 14, 1.5);
+      return;
+    case 'tv': {
+      c.fillStyle = '#1e2329'; c.fillRect(f.x, f.y, f.w, f.h);
+      const m = Office.meeting && Office.meeting.phase === 'talk';
+      c.fillStyle = m ? '#9cc3f0' : '#2b3340'; c.fillRect(f.x + 2, f.y + 3, f.w - 3, f.h - 6); return;
+    }
+    case 'board': {
+      c.fillStyle = '#f7f8f6'; c.fillRect(f.x, f.y, f.w, f.h); c.strokeStyle = '#8b939c'; c.lineWidth = 2; c.strokeRect(f.x + 1, f.y + 1, f.w - 2, f.h - 2);
+      if (f.flash > 0) { c.fillStyle = `rgba(80,180,120,${Math.min(.35, f.flash / 4)})`; c.fillRect(f.x, f.y, f.w, f.h); }
+      const n = counts(), cols = [['CẦN LÀM', n.todo, '#f1c27b'], ['ĐANG LÀM', n.doing, '#8fb5ea'], ['XONG', n.done, '#8fd1a6']];
+      cols.forEach(([name, k, col], j) => {
+        const cx = f.x + 6 + j * (f.w - 8) / 3;
+        c.fillStyle = '#4b5561'; c.font = `700 7.5px ${FONT}`; c.textAlign = 'left'; c.fillText(`${name} ${k}`, cx, f.y + 12);
+        for (let i = 0; i < Math.min(k, 12); i++) { c.fillStyle = col; c.fillRect(cx + (i % 6) * 13, f.y + 17 + Math.floor(i / 6) * 13, 10, 10); }
+      });
+      return;
+    }
+    case 'printer':
+      c.fillStyle = '#d5d9df'; rr(c, f.x, f.y, f.w, f.h, 4); c.fill(); c.fillStyle = '#9aa1ab'; c.fillRect(f.x + 6, f.y + 6, f.w - 12, 5);
+      c.fillStyle = f.active > 0 ? '#5bd18a' : '#7a828c'; c.beginPath(); c.arc(f.x + f.w - 7, f.y + f.h - 7, 2.5, 0, 7); c.fill();
+      if (f.active > 0) { c.fillStyle = '#fff'; c.fillRect(f.x + 10, f.y + f.h - 4 + (2.2 - f.active) * 5, f.w - 20, 10); }
+      return;
+    case 'mailbox': {
+      c.fillStyle = '#b8483a'; rr(c, f.x, f.y, f.w, f.h, 5); c.fill(); c.fillStyle = '#7a2d24'; c.fillRect(f.x + 7, f.y + 10, f.w - 14, 4);
+      c.fillStyle = '#f4e3c2'; c.font = `700 6.5px ${FONT}`; c.textAlign = 'center'; c.fillText('HỘP THƯ', f.x + f.w / 2, f.y + f.h - 7);
+      const n = Office.inbox.length;
+      if (n) { const pulse = 1 + Math.sin(t * 6) * .12; c.fillStyle = '#f5b82e'; c.beginPath(); c.arc(f.x + f.w - 2, f.y + 2, 9 * pulse, 0, 7); c.fill();
+        c.fillStyle = '#3a2a00'; c.font = `700 10px ${FONT}`; c.fillText(String(n), f.x + f.w - 2, f.y + 5.5); }
+      return;
+    }
+    case 'counter':
+      c.fillStyle = '#9aa3ad'; c.fillRect(f.x, f.y, f.w, f.h); c.fillStyle = '#c4cbd3'; c.fillRect(f.x + 2, f.y + 2, f.w - 4, f.h - 4);
+      c.fillStyle = '#2d3238'; rr(c, f.x + 6, f.y + 22, 28, 32, 4); c.fill(); c.fillStyle = '#c4553a'; c.beginPath(); c.arc(f.x + 20, f.y + 30, 3, 0, 7); c.fill();
+      c.fillStyle = '#7fb6d9'; rr(c, f.x + 8, f.y + 150, 24, 30, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(f.x + 12, f.y + 154, 4, 20);
+      c.fillStyle = '#fff'; [90, 104].forEach(y => { c.beginPath(); c.arc(f.x + 20, f.y + y, 5, 0, 7); c.fill(); });
+      if (f.steam > 0) { c.strokeStyle = `rgba(255,255,255,${Math.min(.8, f.steam / 2)})`; c.lineWidth = 2; for (let i = 0; i < 2; i++) { c.beginPath(); const yy = f.y + 20 - ((t * 20 + i * 8) % 18); c.moveTo(f.x + 16 + i * 8, f.y + 22); c.quadraticCurveTo(f.x + 12 + i * 8, yy + 6, f.x + 18 + i * 8, yy); c.stroke(); } }
+      return;
+    case 'rtable':
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.arc(f.x + 30, f.y + 32, 28, 0, 7); c.fill();
+      c.fillStyle = '#f3efe6'; c.beginPath(); c.arc(f.x + 28, f.y + 28, 28, 0, 7); c.fill();
+      c.fillStyle = '#c9a477'; c.beginPath(); c.arc(f.x + 22, f.y + 24, 5, 0, 7); c.fill(); return;
+    case 'fridge':
+      c.fillStyle = '#e9edf1'; rr(c, f.x, f.y, f.w, f.h, 3); c.fill(); c.fillStyle = '#b6bec7'; c.fillRect(f.x + f.w - 8, f.y + 6, 2, 16); return;
+    case 'plant':
+      c.fillStyle = '#9a6b4a'; rr(c, f.x + 5, f.y + 12, f.w - 10, f.h - 10, 3); c.fill();
+      [[13, 8, 9, '#4f8a4a'], [7, 12, 7, '#5f9d55'], [19, 12, 7, '#5f9d55'], [13, 4, 6, '#6fb062']].forEach(([x, y, r, col]) => { c.fillStyle = col; c.beginPath(); c.arc(f.x + x, f.y + y, r, 0, 7); c.fill(); });
+      return;
+  }
+}
+
+/* ---------- drawing: people ---------- */
+function drawPerson(c, a) {
+  const s = a.sitting && a.seat;
+  const x = a.x + (s ? (a.seat.dx || 0) : 0), y = a.y + (s ? (a.seat.dy || 0) : 0);
+  const walk = a.moving ? Math.sin(a.anim * 11) : 0;
+  const typing = a.working && s && a.atHome();
+  const f = a.face;
+  c.save(); c.translate(x, y);
+  if (Office.selected === a) { c.strokeStyle = '#ffd34d'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 18, 7, 0, 0, 7); c.stroke(); }
+  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(0, 0, 12, 4.5, 0, 0, 7); c.fill();
+  const lift = s ? 6 : 0;
+  if (!s) {
+    c.fillStyle = '#2b2f3a';
+    if (f === 'left' || f === 'right') { c.fillRect(-4 + walk * 3, -12, 5, 12); c.fillRect(-1 - walk * 3, -12, 5, 12); }
+    else { c.fillRect(-7, -12 + Math.max(0, walk) * 2, 5, 12 - Math.max(0, walk) * 2); c.fillRect(2, -12 + Math.max(0, -walk) * 2, 5, 12 - Math.max(0, -walk) * 2); }
+  }
+  const side = f === 'left' || f === 'right';
+  const bw = side ? 18 : 24;
+  c.fillStyle = a.shirt; rr(c, -bw / 2, -31 + lift, bw, 22, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(-bw / 2 + 3, -29 + lift, bw - 6, 2);
+  c.fillStyle = '#e9b98f';
+  if (typing) { const b1 = Math.sin(a.anim * 18) * 1.5, b2 = Math.sin(a.anim * 18 + 2) * 1.5; c.fillStyle = a.shirt; c.fillRect(-15, -27 + lift + b1, 5, 11); c.fillRect(10, -27 + lift + b2, 5, 11); }
+  else if (!side) {
+    c.fillStyle = a.shirt; c.fillRect(-16, -28 + lift + walk * 2, 5, 13); c.fillRect(11, -28 + lift - walk * 2, 5, 13);
+    c.fillStyle = '#e9b98f'; c.beginPath(); c.arc(-13.5, -14 + lift + walk * 2, 2.6, 0, 7); c.arc(13.5, -14 + lift - walk * 2, 2.6, 0, 7); c.fill();
+  } else {
+    c.fillStyle = a.shirt; c.save(); c.translate(0, -27 + lift); c.rotate(walk * .5); c.fillRect(-2.5, 0, 5, 13); c.restore();
+  }
+  if (a.carry) { c.fillStyle = '#fff'; c.strokeStyle = '#b9c0cc'; c.lineWidth = 1; c.fillRect(f === 'left' ? -18 : 6, -24 + lift, 12, 15); c.strokeRect(f === 'left' ? -18 : 6, -24 + lift, 12, 15); }
+  const hy = -42 + lift;
+  if (a.style === 'long' && f !== 'up') { c.fillStyle = a.hair; rr(c, -12, hy - 4, 24, 20, 6); c.fill(); }
+  c.fillStyle = '#efc49c'; c.beginPath(); c.arc(0, hy, 11, 0, 7); c.fill();
+  c.fillStyle = a.hair;
+  if (f === 'up') { c.beginPath(); c.arc(0, hy, 11.5, 0, 7); c.fill(); if (a.style === 'long') { rr(c, -11, hy, 22, 16, 6); c.fill(); } }
+  else {
+    const ox = f === 'left' ? 3 : f === 'right' ? -3 : 0;
+    c.beginPath(); c.arc(ox, hy - 1, 11.5, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+    c.beginPath(); c.ellipse(ox, hy - 6, 11, 6, 0, 0, 7); c.fill();
+    if (a.style === 'spiky') { for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(ox + i * 4 - 3, hy - 9); c.lineTo(ox + i * 4, hy - 16); c.lineTo(ox + i * 4 + 3, hy - 9); c.fill(); } }
+    c.fillStyle = '#2a2220';
+    const blink = (a.anim % 4) < .12;
+    if (f === 'down') { if (!blink) { c.fillRect(-5, hy + 1, 2.4, 3); c.fillRect(2.6, hy + 1, 2.4, 3); } c.fillStyle = 'rgba(230,120,110,.35)'; c.beginPath(); c.arc(-6.5, hy + 5.5, 2, 0, 7); c.arc(6.5, hy + 5.5, 2, 0, 7); c.fill();
+      if (a.bubble) { c.fillStyle = '#9a4a40'; c.fillRect(-1.5, hy + 6.5, 3, 1.4 + Math.abs(Math.sin(a.anim * 14)) * 1.6); } }
+    else if (!blink) { c.fillRect(f === 'left' ? -6 : 3.6, hy + 1, 2.4, 3); }
+  }
+  if (a.style === 'bun') { c.fillStyle = a.hair; c.beginPath(); c.arc(0, hy - 12, 5, 0, 7); c.fill(); }
+  c.restore();
+}
+function drawTag(c, a) {
+  const s = a.sitting && a.seat;
+  const x = a.x + (s ? (a.seat.dx || 0) : 0), y = a.y + (s ? (a.seat.dy || 0) : 0) + (s ? 6 : 0);
+  c.font = `700 10.5px ${FONT}`;
+  const w = c.measureText(a.name).width + 12;
+  c.fillStyle = a.shirt; rr(c, x - w / 2, y - 70, w, 15, 7.5); c.fill();
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(a.name, x, y - 59);
+  const t = a.tasks[0];
+  if (t && a.working) {
+    c.fillStyle = 'rgba(0,0,0,.35)'; rr(c, x - 18, y - 52, 36, 4, 2); c.fill();
+    c.fillStyle = '#6fe0a0'; rr(c, x - 18, y - 52, 36 * t.progress / 100, 4, 2); c.fill();
+  }
+  if (a.bubble) drawBubble(c, x, y - 74, a.bubble.text);
+}
+function wrap(c, text, max) {
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (c.measureText(test).width > max && line) { lines.push(line); line = w; } else line = test; }
+  if (line) lines.push(line);
+  return lines.slice(0, 3);
+}
+function drawBubble(c, x, y, text) {
+  c.font = `500 11.5px ${FONT}`;
+  const lines = wrap(c, text, 168), lh = 14;
+  const w = Math.min(184, Math.max(...lines.map(l => c.measureText(l).width)) + 16), h = lines.length * lh + 10;
+  let bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(6, y - h - 8);
+  c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, bx + 2, by + 3, w, h, 8); c.fill();
+  c.fillStyle = '#fffdf7'; rr(c, bx, by, w, h, 8); c.fill();
+  c.beginPath(); c.moveTo(x - 6, by + h - 1); c.lineTo(x, by + h + 7); c.lineTo(x + 6, by + h - 1); c.fill();
+  c.fillStyle = '#26302c'; c.textAlign = 'left';
+  lines.forEach((l, i) => c.fillText(l, bx + 8, by + 15 + i * lh));
+}
+
+/* chairs as sortable objects */
+const chairs = [];
+agents.forEach(a => chairs.push({kind:'chair', seatOf: a.home, col: '#2f3640'}));
+MEET.forEach(m => chairs.push({kind:'chair', seatOf: m, col: '#556274'}));
+chairs.forEach(ch => { const s = ch.seatOf; ch.x = s.x + (s.dx || 0); ch.y = s.y + (s.dy || 0); ch.face = s.face; ch.base = s.face === 'up' ? s.y + 1 : s.y - 1; });
+
+function render(t) {
+  const sc = cv.width / W;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  const items = [];
+  furniture.forEach(f => items.push({b: f.base !== undefined ? f.base : f.y + f.h, d: () => drawFurniture(ctx, f, t)}));
+  chairs.forEach(ch => items.push({b: ch.base, d: () => drawChair(ctx, ch.x, ch.y, ch.face, ch.col)}));
+  agents.forEach(a => { if (!a.hidden) items.push({b: a.y, d: () => drawPerson(ctx, a)}); });
+  items.sort((p, q) => p.b - q.b).forEach(i => i.d());
+  const m = Office.minutes;
+  let tint = 0;
+  if (m > 16 * 60) tint = Math.min(.16, (m - 16 * 60) / 90 * .16);
+  if (Office.closed) tint = .16 + Math.min(.22, (m - 17.5 * 60) / 20 * .22);
+  if (tint > 0) { ctx.fillStyle = Office.closed ? `rgba(20,30,60,${tint})` : `rgba(255,150,60,${tint})`; ctx.fillRect(0, 0, W, H); }
+  agents.forEach(a => { if (!a.hidden) drawTag(ctx, a); });
+}
+
+/* ---------- sizing ---------- */
+function resize() {
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.max(600, Math.round(r.width * dpr));
+  cv.width = pw; cv.height = Math.round(pw * H / W);
+  bg.width = cv.width; bg.height = cv.height;
+  bctx.setTransform(pw / W, 0, 0, pw / W, 0, 0);
+  drawStatic(bctx);
+}
+new ResizeObserver(resize).observe(cv);
+
+/* ---------- UI ---------- */
+const logEl = document.getElementById('log');
+const peopleEl = document.getElementById('people');
+const detailEl = document.getElementById('detail');
+const ownerSel = document.getElementById('task-owner');
+const clockEl = document.getElementById('clock');
+function clockStr() { const m = Math.floor(Office.minutes); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+ownerSel.innerHTML = '<option value="auto">Để điều phối chọn</option>' + agents.filter(a => !['giam-doc', 'dieu-phoi'].includes(a.id)).map(a => `<option value="${a.id}">${esc(a.name)} · ${esc(a.role)}</option>`).join('');
+peopleEl.innerHTML = agents.map(a => `<li><button type="button" data-id="${a.id}" aria-current="false"><span class="dot" style="background:${a.shirt}"></span><span class="who">${esc(a.name)} <span>· ${esc(a.role)}</span></span><span class="status"></span><span class="bar" hidden><i></i></span></button></li>`).join('');
+peopleEl.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) select(byId(b.dataset.id)); });
+function select(a) { Office.selected = Office.selected === a ? null : a; refreshUI(); }
+
+const ROUTES = [
+  [/(seo|quảng cáo|linkedin|facebook|marketing|chiến dịch|mạng xã hội|truyền thông)/i, 'nv-marketing'],
+  [/(ứng viên|hồ sơ|phỏng vấn|cv|faq|khiếu nại|chăm sóc)/i, 'nv-tuyen-dung'],
+  [/(khách|đối tác|chào hàng|bán|hợp đồng|doanh nghiệp tiềm năng)/i, 'nv-kinh-doanh'],
+  [/(web|website|lỗi|trang|code|html|cms|tốc độ|đăng tin lên)/i, 'nv-ky-thuat'],
+  [/(thu|chi|tiền|ngân sách|thuế|báo giá|hóa đơn|lương|sổ)/i, 'ke-toan'],
+  [/(kế hoạch|deadline|tiến độ|dự án|lịch)/i, 'quan-ly-du-an'],
+  [/(viết|bài|email|nội dung|tin tuyển dụng|bản tin|biên tập)/i, 'nv-noi-dung']
+];
+document.getElementById('assign').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = document.getElementById('task-title').value.trim();
+  if (!title) return;
+  let owner = ownerSel.value;
+  if (owner === 'auto') {
+    const hit = ROUTES.find(([re]) => re.test(title));
+    owner = hit ? hit[1] : agents.filter(a => a.id.startsWith('nv-')).sort((p, q) => p.tasks.length - q.tasks.length)[0].id;
+  }
+  const amount = parseInt(document.getElementById('task-money').value.replace(/\D/g, ''), 10);
+  const money = amount > 0 ? {kind: /(thu|bán|chốt)/i.test(title) ? 'thu' : 'chi', amount} : null;
+  const approval = document.getElementById('task-approval').checked || (money && money.kind === 'chi' && amount > 5000000);
+  const t = newTask(title, owner, {money, approval});
+  Office.inbox.push(t);
+  log(`Chủ doanh nghiệp gửi ${t.id}: ${t.title} → ${byId(owner).name}${approval ? ' (cần duyệt)' : ''}`);
+  e.target.reset();
+  refreshUI();
+});
+document.getElementById('meet').addEventListener('click', () => { if (Office.closed) { log('Văn phòng đã đóng cửa, chưa họp được'); return; } startMeeting(); });
+const pauseBtn = document.getElementById('pause');
+pauseBtn.addEventListener('click', () => { Office.paused = !Office.paused; pauseBtn.textContent = Office.paused ? 'Chạy tiếp' : 'Tạm dừng'; });
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+  Office.speed = +b.dataset.speed;
+  document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+function toWorld(e) { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height}; }
+function hit(p) {
+  let best = null, bd = 1e9;
+  agents.forEach(a => { if (a.hidden) return; const s = a.sitting && a.seat; const x = a.x + (s ? a.seat.dx || 0 : 0), y = a.y + (s ? a.seat.dy || 0 : 0) - 24;
+    const d = Math.hypot(p.x - x, (p.y - y) * .8); if (d < 30 && d < bd) { bd = d; best = a; } });
+  return best;
+}
+cv.addEventListener('click', e => { const a = hit(toWorld(e)); Office.selected = a && Office.selected !== a ? a : (a ? null : null); refreshUI(); });
+cv.addEventListener('mousemove', e => { cv.style.cursor = hit(toWorld(e)) ? 'pointer' : 'default'; });
+
+const STATUS_PILL = {'Mới': 'todo', 'Đang phân công': 'todo', 'Đang làm': 'doing', 'Chờ cập nhật': 'doing', 'Xong': 'done'};
+function refreshUI() {
+  const m = Math.floor(Office.minutes);
+  clockEl.innerHTML = `${clockStr()}<small>Ngày ${Office.day} · ${Office.closed ? 'Đã đóng cửa' : Office.meeting ? 'Đang giao ban' : m < 12 * 60 ? 'Buổi sáng' : 'Buổi chiều'}</small>`;
+  peopleEl.querySelectorAll('button[data-id]').forEach(b => {
+    const a = byId(b.dataset.id);
+    b.setAttribute('aria-current', String(Office.selected === a));
+    b.querySelector('.status').textContent = a.status();
+    const bar = b.querySelector('.bar'), t = a.tasks[0];
+    bar.hidden = !t; if (t) bar.firstChild.style.width = t.progress.toFixed(0) + '%';
+  });
+  const a = Office.selected;
+  detailEl.hidden = !a;
+  if (a) {
+    const list = a.tasks.length ? a.tasks.map(t => `<p>${esc(t.id)} · ${esc(t.title)} <span class="muted">(${Math.round(t.progress)}%)</span></p>`).join('') : '<p class="muted">Chưa có việc được giao.</p>';
+    detailEl.innerHTML = `<p><b style="color:${a.shirt}">${esc(a.name)}</b> · ${esc(a.role)} <code>${a.id}</code></p><p class="muted">${esc(a.duty)}</p><p><b>Lúc này:</b> ${esc(a.status())}</p>${list}`;
+  }
+  const c = counts();
+  document.getElementById('counts').innerHTML = `<span class="pill todo">Cần làm <b>${c.todo}</b></span><span class="pill doing">Đang làm <b>${c.doing}</b></span><span class="pill done">Xong <b>${c.done}</b></span>`;
+  const order = {'Đang làm': 0, 'Chờ cập nhật': 1, 'Đang phân công': 2, 'Mới': 3, 'Xong': 4};
+  const rows = Office.tasks.slice().sort((p, q) => order[p.status] - order[q.status] || q.id.localeCompare(p.id)).slice(0, 14);
+  document.getElementById('tasks').innerHTML = rows.map(t => {
+    const o = byId(t.owner);
+    const extra = t.status === 'Đang làm' ? ` ${Math.round(t.progress)}%` : t.status === 'Xong' && t.doneAt ? ` lúc ${t.doneAt}` : '';
+    const tags = (t.approval ? ' <span class="pill todo">cần duyệt</span>' : '') + (t.money ? ` <span class="pill">${t.money.kind} ${fmt(t.money.amount)}</span>` : '');
+    return `<tr><td class="id">${t.id}</td><td>${esc(t.title)}${tags}</td><td><span class="dot" style="display:inline-block;margin:0 6px 0 0;width:9px;height:9px;background:${o.shirt}"></span>${esc(o.name)}</td><td><span class="pill ${STATUS_PILL[t.status]}">${t.status}${extra}</span></td></tr>`;
+  }).join('');
+}
+
+/* ---------- loop ---------- */
+function tick(dt) {
+  Office.minutes += dt;
+  BOARD.flash = Math.max(0, BOARD.flash - dt); PRINTER.active = Math.max(0, PRINTER.active - dt); COUNTER.steam = Math.max(0, COUNTER.steam - dt);
+  if (!Office.closed) {
+    if (!Office.meetingDone && Office.minutes >= 9 * 60) startMeeting();
+    if (Office.minutes >= 17 * 60 + 30) closeOffice();
+    Office.nextTaskT -= dt;
+    if (Office.nextTaskT <= 0) { Office.nextTaskT = rand(30, 60); if (Office.tasks.filter(t => t.status !== 'Xong').length < 8) randomTask(); }
+  } else if (agents.every(a => a.hidden) || Office.minutes >= 18 * 60 + 30) {
+    if (Office.minutes < 17 * 60 + 50) Office.minutes = Math.min(Office.minutes + dt * 6, 17 * 60 + 50); else openOffice();
+  }
+  updateMeeting(dt);
+  agents.forEach(a => a.update(dt));
+}
+let last = performance.now(), simT = 0, uiT = 0;
+function frame(now) {
+  const raw = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!Office.paused) {
+    const dt = raw * Office.speed, steps = Math.ceil(Office.speed);
+    for (let i = 0; i < steps; i++) tick(dt / steps);
+    simT += dt;
+  }
+  render(simT);
+  uiT += raw; if (uiT > .3) { uiT = 0; refreshUI(); }
+  requestAnimationFrame(frame);
+}
+resize();
+seed();
+refreshUI();
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { Office.paused = true; pauseBtn.textContent = 'Chạy tiếp'; }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { resize(); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

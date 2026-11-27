@@ -17,6 +17,12 @@
 | 8 | NV Tuyển dụng & CSKH | `nv-tuyen-dung` | Sàng lọc ứng viên, FAQ, trả lời khách |
 | 9 | NV Kỹ thuật | `nv-ky-thuat` | Sửa website, đăng tin lên `content/jobs/`, CMS |
 
+## Xem văn phòng hoạt động
+
+Mở `van-phong/van-phong-ao.html` trong trình duyệt (hoặc `/van-phong/van-phong-ao.html` trên website):
+chín nhân viên đi lại, lấy yêu cầu ở hộp thư, xin giám đốc duyệt, làm việc tại bàn, nộp kết quả,
+họp giao ban lúc 9:00 và ra về lúc 17:30. Có thể giao việc mới ngay trên trang.
+
 ## Cách dùng
 
 Mở Claude Code trong repo này rồi:
