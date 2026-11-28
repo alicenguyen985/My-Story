@@ -74,12 +74,12 @@ Văn phòng thứ hai, phục vụ việc tìm việc của chính chủ — tá
 |---|---|
 | `do-tim-viec` | Kiểm tra trang tuyển dụng bằng phiên đăng nhập sẵn của chủ, gom tin mới và tin nhắn |
 | `co-van-cv` | Chấm độ phù hợp, báo cáo việc nên apply, chỉnh CV / thư xin việc |
-| `tiep-nhan-viec` | Nhận việc chủ đã duyệt, lập gói hồ sơ, phân cho người nộp, theo dõi hạn và phản hồi |
+| `tiep-nhan-viec` | Trưởng nhóm: nhận việc chủ đã duyệt, phân công cho 2 chuyên viên ứng tuyển, theo dõi và báo cáo tiến độ |
 | `ung-tuyen-quoc-te` | Nộp đơn LinkedIn và trang quốc tế |
 | `ung-tuyen-trong-nuoc` | Nộp đơn TopCV, ITviec, VietnamWorks, email, Google Form |
 | `ke-toan-ca-nhan` | Đọc Google Sheet tài chính của chủ (chỉ đọc), báo tình hình |
 
-Lệnh: `/tim-viec`, `/duyet-viec <mã>`, `/tai-chinh-ca-nhan`.
+Lệnh: `/tim-viec`, `/duyet-viec <mã>`, `/tien-do`, `/tai-chinh-ca-nhan`.
 
 Quy tắc riêng của văn phòng này:
 - **Repo công khai** → không ghi CV, thông tin cá nhân, link Sheet, số liệu tài chính, danh sách việc đã nộp

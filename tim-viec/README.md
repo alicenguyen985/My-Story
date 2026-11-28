@@ -7,7 +7,7 @@ Sáu nhân sự ảo giúp chủ tìm việc, chỉnh CV, nộp đơn và theo d
 |---|---|---|---|
 | 1 | Người dò việc | `do-tim-viec` | Kiểm tra các trang tuyển dụng bằng tài khoản bạn đã đăng nhập, gom tin mới và tin nhắn nhà tuyển dụng |
 | 2 | Cố vấn việc làm & CV | `co-van-cv` | Chấm độ phù hợp, báo cáo việc nên apply, chỉnh CV và thư xin việc theo từng vị trí |
-| 3 | Người tiếp nhận việc đã duyệt | `tiep-nhan-viec` | Nhận việc bạn duyệt, chuẩn bị gói hồ sơ, giao cho người nộp, theo dõi hạn và phản hồi |
+| 3 | Người tiếp nhận (trưởng nhóm) | `tiep-nhan-viec` | Nhận việc bạn duyệt, phân công cho 2 chuyên viên ứng tuyển, theo dõi và báo cáo tiến độ cho bạn |
 | 4 | Chuyên viên ứng tuyển A | `ung-tuyen-quoc-te` | Nộp đơn trên LinkedIn và trang quốc tế (tiếng Anh) |
 | 5 | Chuyên viên ứng tuyển B | `ung-tuyen-trong-nuoc` | Nộp đơn trên TopCV, ITviec, VietnamWorks, email, Google Form |
 | 6 | Kế toán cá nhân | `ke-toan-ca-nhan` | Đọc các Google Sheet tài chính của bạn, báo tình hình thu chi và số tháng trang trải được |
@@ -24,6 +24,8 @@ Sáu nhân sự ảo giúp chủ tìm việc, chỉnh CV, nộp đơn và theo d
                                   Ứng tuyển A (quốc tế)  +  Ứng tuyển B (trong nước)
                                                               │
                                             Sheet "Theo dõi việc làm" cập nhật "Đã nộp"
+                                                              │
+                          /tien-do ──► Người tiếp nhận báo cáo tiến độ cho bạn
 
 /tai-chinh-ca-nhan ──► Kế toán cá nhân đọc các Sheet ──► báo cáo tài chính
 ```
@@ -58,6 +60,7 @@ Google Drive / Văn phòng tìm việc/
 
 - `/tim-viec` — dò việc mới, báo cáo việc nên apply, nhắc hạn và lịch phỏng vấn.
 - `/duyet-viec VL-012 VL-015` — duyệt việc; văn phòng chuẩn bị hồ sơ và nộp đơn.
+- `/tien-do` — người tiếp nhận báo cáo: ai đang làm gì, đã nộp gì, vướng gì, hạn và lịch phỏng vấn.
 - `/tai-chinh-ca-nhan [câu hỏi]` — tình hình tài chính từ các Sheet của bạn.
 
 ## Ranh giới an toàn
