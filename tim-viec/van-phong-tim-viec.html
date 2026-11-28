@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style></head><body>
+<title>Văn phòng tìm việc</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sàn văn phòng trắng nhìn từ trên xuống ở cột chính; cột phải là hộp duyệt việc, thiết lập và nhân sự; bảng theo dõi và nhật ký ở dưới */
+:root{
+  --bg:#ffffff; --soft:#fff4ee; --ink:#231f1d; --muted:#6e6460; --line:#f1dfd6;
+  --accent:#e8492a; --accent-2:#f39223; --accent-ink:#ffffff; --ok:#2c8a56; --warn:#c2580f;
+  --display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+h2{font-size:16px;font-weight:600}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;border-bottom:3px solid var(--accent);padding-bottom:14px}
+.top p{margin:4px 0 0;color:var(--muted);max-width:64ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.clock{font-family:var(--display);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--accent)}
+.clock small{display:block;font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{background:#cf3b1e;color:#fff}
+.btn.small{padding:4px 10px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 11px;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.stage{min-width:0}
+.canvas-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 0 var(--line)}
+canvas{display:block;width:100%;min-width:720px;aspect-ratio:1200/780}
+.hint{margin:8px 2px 0;color:var(--muted);font-size:13px}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.count{font-family:var(--display);font-weight:700;color:#fff;background:var(--accent);border-radius:999px;min-width:24px;padding:0 8px;text-align:center;font-size:13px;line-height:22px}
+.props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prop{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:var(--soft)}
+.prop b{font-weight:600}
+.prop .meta{font-size:12.5px;color:var(--muted)}
+.prop .score{grid-row:1 / span 2;grid-column:2;font-family:var(--display);font-weight:700;font-size:20px;color:var(--accent);align-self:center;font-variant-numeric:tabular-nums}
+.prop .acts{grid-column:1 / -1;display:flex;gap:6px;margin-top:6px}
+.check{display:flex;gap:6px;align-items:center;font-size:13px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.setup{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.setup li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:start}
+.mark{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+.mark.ok{background:var(--ok);color:#fff}
+.mark.no{border:2px solid var(--accent-2)}
+.setup small{display:block;color:var(--muted)}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.people button{width:100%;display:grid;grid-template-columns:12px minmax(0,1fr);gap:2px 10px;text-align:left;border:0;background:transparent;border-radius:8px;padding:6px 8px;cursor:pointer}
+.people button:hover{background:var(--soft)}
+.people button[aria-current="true"]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:4px}
+.who{font-weight:600}
+.who span{font-weight:400;color:var(--muted)}
+.status{grid-column:2;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{grid-column:2;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.detail{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--soft)}
+.detail p{margin:0;font-size:13px}
+.detail code{font-size:12px;background:#fff;border:1px solid var(--line);padding:0 6px;border-radius:5px}
+.muted{color:var(--muted)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.st{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;background:#f4f1ef;color:var(--muted)}
+.st.s-de{background:#fff0e0;color:#b25a00}
+.st.s-duyet,.st.s-chuan,.st.s-nop{background:#ffe7e1;color:#c23519}
+.st.s-danop{background:#e5f4ec;color:var(--ok)}
+.st.s-pv{background:var(--accent);color:#fff}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;font-size:13px}
+.log li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+@media (max-width:1020px){.layout,.lower{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Văn phòng <span>tìm việc</span></h1>
+      <p>Sáu nhân sự đang dò việc, chấm điểm, chỉnh CV, nộp đơn và theo dõi tài chính cho bạn. Việc được đề xuất sẽ nằm trên <b>Bàn của bạn</b> chờ duyệt.</p>
+    </div>
+    <div class="controls">
+      <div class="clock" id="clock">08:20<small>Ngày 1</small></div>
+      <button class="btn" id="pause" type="button">Tạm dừng</button>
+      <div class="seg" role="group" aria-label="Tốc độ">
+        <button type="button" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" data-speed="2" aria-pressed="false">2×</button>
+        <button type="button" data-speed="4" aria-pressed="false">4×</button>
+      </div>
+      <button class="btn primary" id="meet" type="button">Họp tiến độ</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="canvas-wrap"><canvas id="office" aria-label="Sơ đồ văn phòng tìm việc với các nhân viên đang làm việc"></canvas></div>
+      <p class="hint">Một phút trong văn phòng bằng một giây thật. 9:00 họp tiến độ, 17:30 mọi người ra về. Tin việc trên trang là <b>ví dụ minh họa</b> cho cách văn phòng vận hành; việc thật sẽ nằm trong Sheet "Theo dõi việc làm" trên Drive của bạn.</p>
+    </section>
+
+    <aside class="side">
+      <section class="panel hot" aria-labelledby="desk-h">
+        <div class="head"><h2 id="desk-h">Bàn của bạn · chờ duyệt</h2><span class="count" id="prop-count">0</span></div>
+        <ul class="props" id="props"></ul>
+        <label class="check" for="auto"><input id="auto" type="checkbox" checked> Tự duyệt việc từ 80 điểm (để xem mô phỏng chạy)</label>
+        <div class="head" id="docs-row" hidden><span class="note" id="docs-text"></span><button class="btn small" id="docs-read" type="button">Đã đọc</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="setup-h">
+        <h2 id="setup-h">Thiết lập thật trên Drive</h2>
+        <ul class="setup">
+          <li><span class="mark ok">✓</span><span>Thư mục "Văn phòng tìm việc"</span></li>
+          <li><span class="mark ok">✓</span><span>CV gốc <small>CV Gốc.pdf đã tải lên</small></span></li>
+          <li><span class="mark no"></span><span>Hồ sơ cá nhân <small>chưa điền, chuyên viên ứng tuyển cần để điền form</small></span></li>
+          <li><span class="mark no"></span><span>Cấu hình <small>chưa có trang và tiêu chí tìm việc</small></span></li>
+          <li><span class="mark no"></span><span>Sheet tài chính <small>chưa liên kết, kế toán đang chờ</small></span></li>
+        </ul>
+        <p class="note">Kiểm tra ngày 28/11/2026.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="people-h">
+        <h2 id="people-h">Nhân sự</h2>
+        <div id="detail" class="detail" hidden></div>
+        <ul class="people" id="people"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <section class="lower">
+    <section class="panel" aria-labelledby="board-h">
+      <div class="head"><h2 id="board-h">Theo dõi việc làm (mô phỏng)</h2><div class="pills" id="pills"></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã</th><th>Vị trí · Công ty</th><th>Trang</th><th>Điểm</th><th>Phụ trách</th><th>Trạng thái</th></tr></thead>
+          <tbody id="jobs"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="log-h">
+      <h2 id="log-h">Nhật ký văn phòng</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const W = 1200, H = 780, CELL = 10, GW = W / CELL, GH = H / CELL, R = 9;
+const cv = document.getElementById('office'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bctx = bg.getContext('2d');
+const FONT = '"Be Vietnam Pro", system-ui, sans-serif', DFONT = '"Lexend", "Be Vietnam Pro", system-ui, sans-serif';
+const C = {wall:'#e8492a', wallDark:'#c43a1f', floor:'#fbfaf8', tile:'#f1ebe6', rug:'#ffe6d9', rug2:'#fff1e8', desk:'#ffffff', deskEdge:'#e5dfda', deskFront:'#efe9e4', chair:'#f05a32', chairDark:'#c9431f', ink:'#2a2422', glass:'rgba(255,214,196,.55)', glassEdge:'#f0a58c'};
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = (s, n = 28) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+const lightColor = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 170; };
+
+/* ---------- map ---------- */
+const walls = [
+  [0,0,1200,10],[0,770,80,10],[160,770,1040,10],[0,0,10,780],[1190,0,10,780],
+  [850,10,10,250],[860,250,40,10],[970,250,220,10],
+  [890,555,40,10],[1000,555,190,10],[890,565,10,205]
+];
+const GLASS = new Set([5,6,7]);
+const solids = walls.map(w => w.slice());
+const furniture = [];
+const add = f => { furniture.push(f); if (f.solid) solids.push([f.x, f.y, f.w, f.h]); return f; };
+
+const desks = {
+  'do-tim-viec': add({kind:'desk', x:115, y:120, w:110, h:50, solid:true}),
+  'co-van-cv': add({kind:'desk', x:115, y:370, w:110, h:50, solid:true}),
+  'tiep-nhan-viec': add({kind:'desk', x:545, y:120, w:110, h:50, solid:true}),
+  'ung-tuyen-quoc-te': add({kind:'desk', x:425, y:575, w:110, h:50, solid:true}),
+  'ung-tuyen-trong-nuoc': add({kind:'desk', x:625, y:575, w:110, h:50, solid:true}),
+  'ke-toan-ca-nhan': add({kind:'desk', x:975, y:400, w:110, h:50, solid:true})
+};
+const SCREENS = add({kind:'screens', x:24, y:12, w:282, h:44, solid:true, base:56});
+const BOARD = add({kind:'board', x:400, y:10, w:400, h:50, solid:true, flash:0, base:60});
+const OWNER = add({kind:'owner', x:540, y:375, w:120, h:50, solid:true});
+const OUTBOX = add({kind:'outbox', x:330, y:592, w:36, h:44, solid:true, flash:0});
+const PRINTER = add({kind:'printer', x:270, y:372, w:36, h:28, solid:true, active:0});
+const CABINET = add({kind:'cabinet', x:18, y:340, w:30, h:100, solid:true});
+const FSCREEN = add({kind:'fscreen', x:1176, y:300, w:12, h:150, solid:true, active:0});
+add({kind:'rtable', x:975, y:85, w:110, h:100, solid:true});
+add({kind:'tv', x:861, y:95, w:7, h:80, solid:false, base:0});
+const COUNTER = add({kind:'counter', x:1150, y:580, w:40, h:180, solid:true, steam:0});
+add({kind:'ptable', x:990, y:680, w:56, h:56, solid:true});
+[[20,268],[352,20],[812,20],[856,734],[20,720],[760,300]].forEach(([x, y]) => add({kind:'plant', x, y, w:26, h:26, solid:true}));
+add({kind:'bench', x:200, y:716, w:90, h:28, solid:true});
+
+const blocked = new Uint8Array(GW * GH);
+for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+  const cx = gx * CELL + 5, cy = gy * CELL + 5;
+  for (const [x, y, w, h] of solids) if (cx > x - R && cx < x + w + R && cy > y - R && cy < y + h + R) { blocked[gy * GW + gx] = 1; break; }
+}
+const cellOf = (x, y) => Math.max(0, Math.min(GH - 1, Math.floor(y / CELL))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(x / CELL)));
+const isBlockedPt = (x, y) => x < 0 || y < 0 || x >= W || y >= H || blocked[cellOf(x, y)] === 1;
+function nearestFree(c) {
+  if (!blocked[c]) return c;
+  const seen = new Uint8Array(GW * GH), q = [c]; seen[c] = 1;
+  while (q.length) { const k = q.shift(); if (!blocked[k]) return k; const x = k % GW, y = (k / GW) | 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue; const n = ny * GW + nx; if (!seen[n]) { seen[n] = 1; q.push(n); } } }
+  return c;
+}
+function los(a, b) { const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 4)); for (let i = 0; i <= n; i++) if (isBlockedPt(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; return true; }
+function findPath(sx, sy, tx, ty) {
+  const s = nearestFree(cellOf(sx, sy)), t = nearestFree(cellOf(tx, ty));
+  const N = GW * GH, g = new Float32Array(N).fill(1e9), f = new Float32Array(N), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const tx0 = t % GW, ty0 = (t / GW) | 0;
+  const hfn = k => { const dx = Math.abs(k % GW - tx0), dy = Math.abs(((k / GW) | 0) - ty0); return Math.max(dx, dy) + .414 * Math.min(dx, dy); };
+  const heap = [];
+  const push = k => { heap.push(k); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (f[heap[p]] <= f[heap[i]]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && f[heap[l]] < f[heap[m]]) m = l; if (r < heap.length && f[heap[r]] < f[heap[m]]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  g[s] = 0; f[s] = hfn(s); push(s); let found = false;
+  while (heap.length) {
+    const k = pop(); if (closed[k]) continue; closed[k] = 1; if (k === t) { found = true; break; }
+    const x = k % GW, y = (k / GW) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const n = ny * GW + nx; if (blocked[n] || closed[n]) continue; if (dx && dy && (blocked[y * GW + nx] || blocked[ny * GW + x])) continue;
+      const ng = g[k] + (dx && dy ? 1.414 : 1); if (ng < g[n]) { g[n] = ng; f[n] = ng + hfn(n); came[n] = k; push(n); }
+    }
+  }
+  const end = {x: tx, y: ty}; if (!found) return [end];
+  const cells = []; for (let k = t; k !== -1; k = came[k]) cells.push(k); cells.reverse();
+  const pts = [{x: sx, y: sy}, ...cells.map(k => ({x: (k % GW) * CELL + 5, y: ((k / GW) | 0) * CELL + 5})), end];
+  const out = []; let i = 0;
+  while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !los(pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
+  return out;
+}
+
+/* ---------- places ---------- */
+const ENTRY = {x:120, y:774};
+const SPOT = {owner:{x:600, y:452, face:'up'}, board:{x:600, y:86, face:'up'}, outbox:{x:348, y:664, face:'up'}, printer:{x:288, y:420, face:'up'}, finance:{x:1150, y:380, face:'right'}, screens:{x:165, y:80, face:'up'}};
+const PANTRY = [{x:1120, y:610, face:'right'}, {x:1120, y:670, face:'right'}, {x:968, y:708, face:'right'}, {x:1068, y:708, face:'left'}, {x:1095, y:750, face:'up'}];
+const pantryTaken = new Set();
+const MEET = [{x:950, y:135, face:'right', dx:8, dy:0}, {x:1000, y:68, face:'down', dx:0, dy:8}, {x:1060, y:68, face:'down', dx:0, dy:8},
+  {x:1000, y:203, face:'up', dx:0, dy:-6}, {x:1060, y:203, face:'up', dx:0, dy:-6}, {x:1110, y:135, face:'left', dx:-8, dy:0}];
+
+/* ---------- people ---------- */
+const PEOPLE = [
+  {id:'tiep-nhan-viec', name:'Quân', role:'Trưởng nhóm tiếp nhận', shirt:'#e4472c', hair:'#231c18', style:'spiky', screen:'kanban',
+   duty:'Nhận việc bạn duyệt, phân công cho Mai và Nam, theo dõi và báo cáo tiến độ cho bạn.'},
+  {id:'do-tim-viec', name:'Linh', role:'Dò việc', shirt:'#f39223', hair:'#2a1d17', style:'long', screen:'list',
+   duty:'Kiểm tra các trang tuyển dụng bằng tài khoản bạn đã đăng nhập, gom tin mới và tin nhắn nhà tuyển dụng.'},
+  {id:'co-van-cv', name:'Bảo', role:'Cố vấn CV', shirt:'#3a4450', hair:'#1c1a1a', style:'short', screen:'doc',
+   duty:'Chấm độ phù hợp, đặt đề xuất lên bàn của bạn, chỉnh CV cho từng việc đã duyệt.'},
+  {id:'ung-tuyen-quoc-te', name:'Mai', role:'Ứng tuyển A · quốc tế', shirt:'#b23a2e', hair:'#3a241a', style:'bun', screen:'form',
+   duty:'Nộp đơn trên LinkedIn và các trang quốc tế theo phiếu giao của Quân.'},
+  {id:'ung-tuyen-trong-nuoc', name:'Nam', role:'Ứng tuyển B · trong nước', shirt:'#f2b33d', hair:'#111', style:'short', screen:'form',
+   duty:'Nộp đơn trên TopCV, ITviec, VietnamWorks, email và Google Form.'},
+  {id:'ke-toan-ca-nhan', name:'Thu', role:'Kế toán cá nhân', shirt:'#6c7a89', hair:'#4a2f22', style:'long', screen:'sheet',
+   duty:'Đọc các Google Sheet tài chính của bạn (chỉ đọc) và báo tình hình thu chi.'}
+];
+const Office = {minutes: 8 * 60 + 20, day: 1, speed: 1, paused: false, meeting: null, meetingDone: false, closing: false, closed: false,
+  jobs: [], nextId: 1, approved: [], packages: [], reports: [], docs: 0, reportT: 70, financeT: 25, selected: null, scans: 0, auto: true};
+
+class Agent {
+  constructor(d, i) {
+    Object.assign(this, d); this.idx = i;
+    this.desk = desks[d.id]; this.desk.owner = this;
+    const cx = this.desk.x + 55, sy = this.desk.y + this.desk.h + 17;
+    this.home = {x:cx, y:sy, face:'up', dx:0, dy:-6};
+    this.front = {x:cx + 42, y:sy, face:'left'};
+    this.x = ENTRY.x; this.y = ENTRY.y; this.face = 'up';
+    this.queue = []; this.cur = null; this.path = null; this.work = [];
+    this.bubble = null; this.anim = Math.random() * 10; this.moving = false; this.sitting = false; this.seat = null;
+    this.carry = null; this.hidden = true; this.working = false; this.idleT = rand(20, 40); this.label = '';
+    this.inMeeting = false; this.leaving = false; this.stats = {done: 0};
+  }
+  go(target, o = {}) { this.queue.push({type:'go', target, ...o}); return this; }
+  goHome() { return this.go(() => this.home, {face:'up', label:'Về chỗ ngồi', seat:this.home}); }
+  wait(t, o = {}) { this.queue.push({type:'wait', t, ...o}); return this; }
+  say(text, t = 2.4, o = {}) { return this.wait(t, {say:text, ...o}); }
+  run(fn) { this.queue.push({type:'do', fn}); return this; }
+  speak(text, t = 2.6) { this.bubble = {text, t}; }
+  busy() { return !!(this.cur || this.queue.length); }
+  atHome() { return Math.abs(this.x - this.home.x) < 2 && Math.abs(this.y - this.home.y) < 2; }
+  start(c) {
+    if (c.label) this.label = c.label;
+    if (c.type === 'go') { const t = typeof c.target === 'function' ? c.target() : c.target; this.sitting = false; this.seat = null; this.path = findPath(this.x, this.y, t.x, t.y); if (c.face === undefined && t.face) c.face = t.face; }
+    else if (c.type === 'wait' && c.say) this.speak(c.say, c.t + .2);
+  }
+  update(dt) {
+    this.anim += dt;
+    if (this.bubble) { this.bubble.t -= dt; if (this.bubble.t <= 0) this.bubble = null; }
+    if (!this.cur && this.queue.length) { this.cur = this.queue.shift(); this.start(this.cur); }
+    const c = this.cur;
+    if (c) {
+      if (c.type === 'go') {
+        let step = 74 * dt; this.moving = true; this.working = false;
+        while (step > 0 && this.path && this.path.length) {
+          const p = this.path[0], dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy);
+          if (d > .01) this.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+          if (d <= step) { this.x = p.x; this.y = p.y; step -= d; this.path.shift(); } else { this.x += dx / d * step; this.y += dy / d * step; step = 0; }
+        }
+        if (!this.path || !this.path.length) {
+          this.moving = false;
+          if (c.faceTo) { const o = c.faceTo, dx = o.x - this.x, dy = o.y - this.y; this.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+          else if (c.face) this.face = c.face;
+          if (c.seat) { this.sitting = true; this.seat = c.seat; }
+          this.cur = null;
+        }
+      } else if (c.type === 'wait') { c.t -= dt; if (c.t <= 0) this.cur = null; }
+      else if (c.type === 'do') { c.fn(this); this.cur = null; }
+      return;
+    }
+    if (this.hidden) return;
+    this.label = '';
+    this.idle(dt);
+  }
+  idle(dt) {
+    this.working = false;
+    if (Office.closing) { if (!this.leaving) { this.leaving = true; this.go(ENTRY, {label:'Ra về'}).run(() => { this.hidden = true; }); } return; }
+    if (Office.meeting) { if (!this.inMeeting) { this.inMeeting = true; const s = MEET[this.idx]; this.go(s, {face:s.face, seat:s, label:'Đi họp tiến độ'}); } return; }
+    if (this.inMeeting) this.inMeeting = false;
+    if (!this.atHome()) { this.goHome(); return; }
+    this.sitting = true; this.seat = this.home; this.face = 'up';
+    if (ROLE[this.id] && ROLE[this.id](this, dt)) return;
+    const w = this.work[0];
+    this.idleT -= dt;
+    if (w) {
+      this.working = true;
+      w.p = Math.min(100, (w.p || 0) + dt * 100 / w.dur);
+      if (w.p >= 100) { this.work.shift(); this.stats.done++; w.done(this); return; }
+      if (this.idleT <= 0) { this.idleT = rand(55, 90); if (Math.random() < .3) coffee(this); }
+      return;
+    }
+    if (this.idleT <= 0) { this.idleT = rand(16, 30); const r = Math.random(); if (r < .45) coffee(this); else if (r < .75) chat(this); else this.speak(pick(['Đọc lại CV gốc của chủ', 'Sắp xếp hồ sơ', 'Chờ việc mới']), 2.6); }
+  }
+  status() {
+    if (this.hidden) return Office.closed || Office.closing ? 'Đã về nhà' : 'Đang trên đường tới';
+    if (Office.meeting) return 'Đang họp tiến độ';
+    if (this.busy() && this.label) return this.label;
+    if (this.work[0]) return this.work[0].label;
+    return 'Sẵn sàng';
+  }
+}
+const agents = PEOPLE.map((p, i) => new Agent(p, i));
+const byId = id => agents.find(a => a.id === id);
+const QUAN = byId('tiep-nhan-viec'), LINH = byId('do-tim-viec'), BAO = byId('co-van-cv'), MAI = byId('ung-tuyen-quoc-te'), NAM = byId('ung-tuyen-trong-nuoc'), THU = byId('ke-toan-ca-nhan');
+function frontOf(o) {
+  if (!o.hidden && o.sitting && o.atHome()) return o.front;
+  const k = nearestFree(cellOf(o.x + (o.x < 600 ? 30 : -30), o.y + 4));
+  return {x: (k % GW) * CELL + 5, y: ((k / GW) | 0) * CELL + 5};
+}
+
+/* ---------- log ---------- */
+const logEl = document.getElementById('log');
+const clockStr = () => { const m = Math.floor(Office.minutes); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+function log(text, who) {
+  const li = document.createElement('li');
+  li.innerHTML = `<time>${clockStr()}</time><span>${who ? `<b style="color:${who.shirt === '#f2b33d' ? '#b07a12' : who.shirt}">${esc(who.name)}</b> ` : ''}${esc(text)}</span>`;
+  logEl.prepend(li); while (logEl.children.length > 70) logEl.lastChild.remove();
+}
+
+/* ---------- job flow ---------- */
+const SITES = [
+  {name:'LinkedIn', intl:true}, {name:'TopCV', intl:false}, {name:'ITviec', intl:false}, {name:'VietnamWorks', intl:false}, {name:'Wellfound', intl:true}
+];
+const SAMPLE = {
+  intl: [['Senior Product Designer', 'Lumen Studio'], ['UX Researcher (Remote)', 'Brightpath'], ['Marketing Lead APAC', 'Kite Health'], ['Content Strategist', 'Orbit Labs'], ['Visual Designer', 'Northwind Apps']],
+  vn: [['UI/UX Designer', 'Sao Mai Media'], ['Chuyên viên Marketing', 'An Phát Creative'], ['Product Designer', 'Hoa Sen Tech'], ['Graphic Designer', 'Biển Xanh Studio'], ['Content Designer', 'Tràng An Digital']]
+};
+let siteIdx = 0;
+const scanItem = () => { const s = SITES[siteIdx++ % SITES.length]; LINH.site = s.name; return {label:'Quét tin trên ' + s.name, dur: rand(8, 12), site: s, done: a => scanDone(a, s)}; };
+function scanDone(a, s) {
+  Office.scans++;
+  const submitted = Office.jobs.filter(j => j.status === 'Đã nộp' && Office.minutes - j.subAt > 40);
+  if (submitted.length && Math.random() < .3) {
+    const j = pick(submitted); j.status = 'Phỏng vấn';
+    a.go(() => frontOf(QUAN), {faceTo: QUAN, label:'Báo lời mời phỏng vấn'}).say(`${j.company} mời ${j.id} phỏng vấn!`, 2.6)
+     .run(() => { QUAN.speak('Tuyệt, mình đặt lên bàn chủ ngay.', 2.4); Office.docs++; log(`thấy lời mời phỏng vấn ${j.id} từ ${j.company}`, a); });
+    return;
+  }
+  if ((Office.scans > 1 && Math.random() < .2) || Office.jobs.filter(j => ['Mới tìm thấy', 'Đang chấm', 'Đề xuất'].includes(j.status)).length > 5) { a.speak(`Chưa có tin mới hợp trên ${s.name}`, 2.4); return; }
+  const [title, company] = pick(SAMPLE[s.intl ? 'intl' : 'vn']);
+  const j = {id: 'VL-' + String(Office.nextId++).padStart(3, '0'), title, company, site: s.name, intl: s.intl, score: null, status: 'Mới tìm thấy', owner: null};
+  Office.jobs.push(j); log(`tìm thấy ${j.id}: ${title} · ${company} (${s.name})`, a);
+  a.carry = 'card';
+  a.go(() => frontOf(BAO), {faceTo: BAO, label:'Mang tin mới cho Bảo'}).say(`Bảo ơi, tin mới: ${short(title, 24)}`, 2.4)
+   .run(() => { a.carry = null; j.status = 'Đang chấm'; BAO.work.push(scoreItem(j)); BAO.speak('Để mình chấm điểm.', 2); });
+}
+const scoreItem = j => ({label:`Chấm điểm ${j.id}`, dur: rand(6, 9), done: b => {
+  j.score = Office.jobs.length <= 2 ? Math.round(rand(82, 94)) : Math.round(rand(55, 96));
+  if (j.score >= 70) {
+    j.status = 'Đề xuất'; b.carry = 'doc';
+    b.go(SPOT.owner, {label:'Đặt đề xuất lên bàn của bạn'}).say(`${j.id}: ${j.score} điểm, nên apply`, 2.2)
+     .run(() => { b.carry = null; j.trayT = 0; log(`đề xuất ${j.id} (${j.score} điểm) lên bàn của bạn`, b); renderProps(); });
+  } else { j.status = 'Bỏ qua'; b.speak(`${j.id} chỉ ${j.score} điểm, bỏ qua`, 2.6); log(`bỏ qua ${j.id}, ${j.score} điểm`, b); }
+}});
+function approve(j, how) {
+  if (j.status !== 'Đề xuất') return;
+  j.status = 'Đã duyệt'; Office.approved.push(j);
+  log(`${how === 'auto' ? 'Tự duyệt (mô phỏng)' : 'Bạn duyệt'} ${j.id}: ${j.title} · ${j.company}`);
+  renderProps();
+}
+function reject(j) { if (j.status !== 'Đề xuất') return; j.status = 'Bỏ qua'; log(`Bạn bỏ qua ${j.id}`); renderProps(); }
+const cvItem = j => ({label:`Chỉnh CV cho ${j.id}`, dur: rand(10, 15), done: b => {
+  b.carry = 'doc';
+  b.go(SPOT.printer, {label:'In CV'}).run(() => { PRINTER.active = 2; }).wait(2, {label:'In CV'})
+   .go(() => frontOf(QUAN), {faceTo: QUAN, label:'Giao CV cho Quân'}).say(`CV cho ${j.id} xong rồi`, 2.2)
+   .run(() => { b.carry = null; j.cv = true; Office.packages.push(j); log(`hoàn tất CV theo vị trí cho ${j.id}`, b); });
+}});
+const applyItem = j => ({label:`Điền đơn ${j.id} trên ${j.site}`, dur: rand(14, 22), done: a => {
+  a.carry = 'env';
+  a.go(SPOT.outbox, {label:'Bỏ hồ sơ vào hộp nộp'}).run(() => { OUTBOX.flash = 2; }).say('Đã nộp!', 1.4)
+   .run(() => { a.carry = null; j.status = 'Đã nộp'; j.subAt = Office.minutes; log(`nộp ${j.id} cho ${j.company} trên ${j.site}`, a); })
+   .go(() => frontOf(QUAN), {faceTo: QUAN, label:'Báo Quân đã nộp'}).say(`Đã nộp ${j.id} cho ${short(j.company, 18)}`, 2.2)
+   .run(() => { Office.reports.push(j); QUAN.speak('Ok, mình cập nhật bảng.', 2); });
+}});
+const ROLE = {
+  'tiep-nhan-viec': (q, dt) => {
+    if (Office.approved.length) {
+      const j = Office.approved.shift();
+      q.go(SPOT.owner, {label:'Nhận việc đã duyệt từ bàn của bạn'}).run(() => { q.carry = 'doc'; j.status = 'Đang chuẩn bị'; renderProps(); })
+       .goHome().say(`Kiểm tra tin ${j.id}, lập gói hồ sơ`, 3, {label:'Lập gói hồ sơ ' + j.id})
+       .go(() => frontOf(BAO), {faceTo: BAO, label:'Nhờ Bảo chỉnh CV'}).say(`Bảo ơi, chỉnh CV cho ${j.id} nhé`, 2.2)
+       .run(() => { q.carry = null; BAO.work.push(cvItem(j)); log(`nhận ${j.id}, nhờ Bảo chỉnh CV`, q); });
+      return true;
+    }
+    if (Office.packages.length) {
+      const j = Office.packages.shift();
+      let who = j.intl ? MAI : NAM; const other = who === MAI ? NAM : MAI;
+      if (who.work.length >= other.work.length + 3) who = other;
+      q.carry = 'doc';
+      q.go(() => frontOf(who), {faceTo: who, label:`Giao ${j.id} cho ${who.name}`}).say(`${who.name} ơi, nộp ${j.id} trên ${j.site}`, 2.4)
+       .run(() => { q.carry = null; j.owner = who.id; j.status = 'Đang nộp'; who.work.push(applyItem(j)); who.speak('Nhận!', 1.8); log(`giao ${j.id} cho ${who.name}`, q); });
+      return true;
+    }
+    if (Office.reports.length) {
+      const j = Office.reports.shift();
+      q.go(SPOT.board, {label:'Cập nhật bảng tiến độ'}).say(`${j.id} → Đã nộp`, 2.4).run(() => { BOARD.flash = 1.6; });
+      return true;
+    }
+    Office.reportT -= dt;
+    if (Office.reportT <= 0 && Office.jobs.length) {
+      Office.reportT = rand(90, 130);
+      const c = counts();
+      q.carry = 'doc';
+      q.go(SPOT.owner, {label:'Đặt báo cáo tiến độ lên bàn của bạn'}).say(`Báo cáo: đã nộp ${c.nop}, đang làm ${c.dang}, phỏng vấn ${c.pv}`, 2.8)
+       .run(() => { q.carry = null; Office.docs++; log(`gửi báo cáo tiến độ: đã nộp ${c.nop}, đang xử lý ${c.dang}, phỏng vấn ${c.pv}`, q); });
+      return true;
+    }
+    if (!q.work.length) q.work.push({label:'Theo dõi hạn nộp và phản hồi', dur: 30, done: () => {}});
+    return false;
+  },
+  'do-tim-viec': (a) => { if (!a.work.length) a.work.push(scanItem()); return false; },
+  'ke-toan-ca-nhan': (k, dt) => {
+    Office.financeT -= dt;
+    if (Office.financeT <= 0) {
+      Office.financeT = rand(100, 150);
+      k.go(SPOT.finance, {label:'Mở Sheet tài chính'}).run(() => { FSCREEN.active = 3.5; }).say('Chưa có link Sheet nào trong Cấu hình', 3.2)
+       .goHome().wait(3, {label:'Soạn mẫu báo cáo tài chính'})
+       .go(SPOT.owner, {label:'Để lời nhắc trên bàn của bạn'}).say('Nhắc: thêm link Sheet tài chính nhé', 2.4)
+       .run(() => { Office.docs++; log('nhắc bạn thêm link Sheet tài chính vào tài liệu Cấu hình', k); });
+      return true;
+    }
+    if (!k.work.length) k.work.push({label:'Chuẩn bị mẫu báo cáo thu chi', dur: 28, done: x => x.speak('Mẫu báo cáo sẵn sàng, chờ dữ liệu.', 2.4)});
+    return false;
+  }
+};
+function coffee(a) {
+  const free = PANTRY.map((s, i) => i).filter(i => !pantryTaken.has(i)); if (!free.length) return;
+  const i = pick(free); pantryTaken.add(i);
+  a.go(PANTRY[i], {label:'Nghỉ giải lao'}).run(() => { if (PANTRY[i].face === 'right') COUNTER.steam = 3; })
+   .say(pick(['Cà phê sữa đá nhé', 'Nghỉ năm phút', 'Trà đào không?', 'Lấy cốc nước']), rand(3.5, 5)).run(() => pantryTaken.delete(i));
+}
+const CHAT = [['Tin này yêu cầu portfolio không?', 'Có, mình đính kèm rồi.'], ['Hôm nay LinkedIn nhiều tin remote', 'Bảo chấm hết chưa?'], ['Nhớ đổi tên file CV theo công ty', 'Ok, đúng mẫu rồi.'], ['Trưa nay ăn bún chả không?', 'Đi luôn!'], ['Hồ sơ cá nhân chủ chưa điền mức lương', 'Mình sẽ hỏi chủ một lần.']];
+function chat(a) {
+  const others = agents.filter(o => o !== a && !o.hidden && o.atHome() && !o.busy()); if (!others.length) return;
+  const o = pick(others), [q, r] = pick(CHAT);
+  a.go(() => frontOf(o), {faceTo: o, label:'Trao đổi với ' + o.name}).say(q, 2.4).run(() => o.speak(r, 2.4)).wait(2.4);
+}
+function counts() {
+  const c = {de:0, duyet:0, dang:0, nop:0, pv:0, tim:0};
+  for (const j of Office.jobs) {
+    if (j.status === 'Đề xuất') c.de++; else if (j.status === 'Đã duyệt') c.duyet++;
+    else if (j.status === 'Đang chuẩn bị' || j.status === 'Đang nộp') c.dang++;
+    else if (j.status === 'Đã nộp') c.nop++; else if (j.status === 'Phỏng vấn') { c.pv++; c.nop++; }
+    else if (j.status === 'Mới tìm thấy' || j.status === 'Đang chấm') c.tim++;
+  }
+  return c;
+}
+
+/* ---------- meeting & day ---------- */
+function startMeeting() {
+  if (Office.meeting || Office.closing || Office.closed) return;
+  Office.meeting = {phase:'gather', t:0, idx:0, next:0}; Office.meetingDone = true;
+  log('Bắt đầu họp tiến độ, mọi người vào phòng họp');
+}
+function updateMeeting(dt) {
+  const m = Office.meeting; if (!m) return; m.t += dt;
+  if (m.phase === 'gather') {
+    const here = agents.filter(a => !a.hidden);
+    if (here.every(a => a.inMeeting && !a.busy()) || m.t > 40) {
+      const c = counts();
+      m.lines = [
+        [QUAN, 'Chào cả nhóm, họp tiến độ nhé.'],
+        [LINH, `Đã quét ${Office.scans} lượt, tìm được ${Office.jobs.length} tin.`],
+        [BAO, `Đang chờ chủ duyệt ${c.de} việc. CV đã chỉnh: ${Office.jobs.filter(j => j.cv).length}.`],
+        [MAI, `Mình đã nộp ${Office.jobs.filter(j => j.owner === MAI.id && (j.status === 'Đã nộp' || j.status === 'Phỏng vấn')).length} đơn quốc tế.`],
+        [NAM, `Mình đã nộp ${Office.jobs.filter(j => j.owner === NAM.id && (j.status === 'Đã nộp' || j.status === 'Phỏng vấn')).length} đơn trong nước.`],
+        [THU, 'Chủ chưa liên kết Sheet tài chính, mình đang chờ.'],
+        [QUAN, c.pv ? `Có ${c.pv} lời mời phỏng vấn, mình sẽ báo chủ chuẩn bị.` : 'Hồ sơ cá nhân còn thiếu, mình gom câu hỏi để hỏi chủ.'],
+        [QUAN, 'Cảm ơn cả nhóm, làm tiếp thôi!']
+      ];
+      m.phase = 'talk'; m.next = .6;
+    }
+  } else if (m.phase === 'talk') {
+    m.next -= dt;
+    if (m.next <= 0) { if (m.idx < m.lines.length) { const [a, t] = m.lines[m.idx++]; a.speak(t, 2.5); m.next = 2.6; } else { Office.meeting = null; log('Kết thúc họp tiến độ'); } }
+  }
+}
+function arrive() {
+  agents.forEach((a, i) => { a.x = ENTRY.x; a.y = ENTRY.y; a.hidden = true; a.sitting = false; a.leaving = false; a.wait(i * 1.6 + rand(0, 1)).run(() => { a.hidden = false; }).goHome(); });
+}
+
+/* ---------- drawing ---------- */
+function drawStatic(c) {
+  c.fillStyle = C.floor; c.fillRect(0, 0, W, H);
+  c.strokeStyle = C.tile; c.lineWidth = 1;
+  for (let x = 10; x < 1190; x += 40) { c.beginPath(); c.moveTo(x + .5, 10); c.lineTo(x + .5, 770); c.stroke(); }
+  for (let y = 10; y < 770; y += 40) { c.beginPath(); c.moveTo(10, y + .5); c.lineTo(1190, y + .5); c.stroke(); }
+  c.fillStyle = '#fff3ec'; c.fillRect(860, 10, 330, 240);
+  c.fillStyle = C.rug; rr(c, 950, 55, 160, 160, 80); c.fill();
+  for (let y = 565; y < 770; y += 20) for (let x = 900; x < 1190; x += 20) { c.fillStyle = ((x + y) / 20) % 2 ? '#ffffff' : '#fde9df'; c.fillRect(x, y, 20, 20); }
+  c.fillStyle = C.rug2; rr(c, 30, 70, 280, 150, 10); c.fill();
+  c.fillStyle = C.rug2; rr(c, 30, 320, 300, 150, 10); c.fill();
+  c.fillStyle = C.rug2; rr(c, 390, 560, 380, 140, 10); c.fill();
+  c.fillStyle = C.rug2; rr(c, 940, 290, 236, 210, 10); c.fill();
+  c.fillStyle = '#ffd9c8'; rr(c, 515, 350, 170, 125, 12); c.fill();
+  c.strokeStyle = C.wall; c.setLineDash([6, 5]); c.lineWidth = 2; rr(c, 515, 350, 170, 125, 12); c.stroke(); c.setLineDash([]);
+  c.fillStyle = C.wall; rr(c, 84, 748, 72, 20, 4); c.fill();
+  c.fillStyle = '#fff'; c.font = `600 10px ${FONT}`; c.textAlign = 'center'; c.fillText('WELCOME', 120, 762);
+  walls.forEach((w, i) => {
+    if (GLASS.has(i)) { c.fillStyle = C.glass; c.fillRect(w[0], w[1], w[2], w[3]); c.strokeStyle = C.glassEdge; c.lineWidth = 1.5; c.strokeRect(w[0] + .75, w[1] + .75, w[2] - 1.5, w[3] - 1.5); }
+    else { c.fillStyle = i < 5 ? C.wall : '#f2b8a4'; c.fillRect(w[0], w[1], w[2], w[3]); }
+  });
+  c.fillStyle = '#ffd7c6'; [[330, 60], [830, 15], [880, 290]].forEach(([x, w]) => c.fillRect(x, 3, w, 4));
+  c.fillRect(3, 470, 4, 180); c.fillRect(1193, 120, 4, 120);
+  c.font = `600 11px ${DFONT}`; c.textAlign = 'left'; c.fillStyle = 'rgba(200,60,30,.55)';
+  const label = (t, x, y) => { c.save(); if ('letterSpacing' in c) c.letterSpacing = '2px'; c.fillText(t, x, y); c.restore(); };
+  label('TRẠM DÒ VIỆC', 36, 236); label('GÓC CỐ VẤN CV', 36, 486); label('KHU ỨNG TUYỂN', 400, 716);
+  label('GÓC TÀI CHÍNH', 950, 518); label('PHÒNG HỌP', 1090, 242); label('PANTRY', 1110, 762); label('LỐI VÀO', 170, 762);
+  c.fillStyle = C.wall; c.font = `700 11px ${DFONT}`; c.textAlign = 'center'; label('BÀN CỦA BẠN', 556, 492);
+}
+function screenContent(c, x, y, w, h, kind, on, t, seed) {
+  if (!on) { c.fillStyle = '#2b2624'; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x + 3, y + 2, w * .35, h - 4); return; }
+  const r = i => { const s = Math.sin((i + seed) * 12.9898) * 43758.5453; return s - Math.floor(s); };
+  if (kind === 'doc' || kind === 'list') {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+    const prog = (t * 1.5) % 8;
+    for (let i = 0; i < 6; i++) { const len = (w - 12) * (i < Math.floor(prog) ? .55 + r(i) * .45 : i === Math.floor(prog) ? prog % 1 : 0);
+      if (kind === 'list') { c.fillStyle = i < prog - 1 ? C.wall : '#e2d8d2'; c.fillRect(x + 3, y + 3 + i * 4.6, 2.6, 2.6); }
+      c.fillStyle = '#9d928c'; c.fillRect(x + (kind === 'list' ? 8 : 4), y + 3.5 + i * 4.6, len, 1.8); }
+    if (kind === 'doc') { c.fillStyle = C.wall; c.fillRect(x + w - 14, y + 3, 10, 12); c.fillStyle = '#fff'; c.font = `700 5px ${FONT}`; c.textAlign = 'center'; c.fillText('CV', x + w - 9, y + 11); }
+  } else if (kind === 'form') {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+    const prog = (t * .9) % 5;
+    for (let i = 0; i < 4; i++) { c.strokeStyle = '#e2d8d2'; c.lineWidth = .8; c.strokeRect(x + 4, y + 3 + i * 5.6, w - 8, 4); if (i < prog) { c.fillStyle = '#9d928c'; c.fillRect(x + 6, y + 4.4 + i * 5.6, (w - 14) * (i < Math.floor(prog) ? .7 : prog % 1), 1.4); } }
+    c.fillStyle = prog > 4 ? C.wall : '#f5c8b8'; rr(c, x + w - 18, y + h - 6, 14, 4.5, 2); c.fill();
+  } else if (kind === 'sheet') {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h); c.strokeStyle = '#f0d9cf'; c.lineWidth = .6;
+    for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(x, y + i * h / 6); c.lineTo(x + w, y + i * h / 6); c.stroke(); }
+    for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(x + j * w / 4, y); c.lineTo(x + j * w / 4, y + h); c.stroke(); }
+    const hl = Math.floor(t * 2) % 20; c.fillStyle = 'rgba(232,73,42,.35)'; c.fillRect(x + (hl % 4) * w / 4, y + (Math.floor(hl / 4) % 6) * h / 6, w / 4, h / 6);
+  } else if (kind === 'kanban') {
+    c.fillStyle = '#fff7f2'; c.fillRect(x, y, w, h); const cols = ['#f6c26b', '#f39a6f', '#e8492a', '#5bb784'];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 1 + (j + Math.floor(t / 2)) % 3; i++) { c.fillStyle = cols[j]; c.fillRect(x + 3 + j * (w - 4) / 4, y + 3 + i * 7, (w - 4) / 4 - 3, 5); }
+  }
+}
+function drawDesk(c, d, t) {
+  const o = d.owner, on = o && !o.hidden && o.sitting && o.atHome() && !Office.closed;
+  c.fillStyle = 'rgba(120,60,40,.08)'; rr(c, d.x + 3, d.y + 6, d.w, d.h, 5); c.fill();
+  c.fillStyle = C.deskFront; rr(c, d.x, d.y + d.h - 14, d.w, 14, 4); c.fill();
+  c.fillStyle = C.desk; rr(c, d.x, d.y, d.w, d.h - 10, 5); c.fill();
+  c.strokeStyle = C.deskEdge; c.lineWidth = 1.2; rr(c, d.x + .5, d.y + .5, d.w - 1, d.h - 11, 5); c.stroke();
+  c.fillStyle = C.wall; c.fillRect(d.x, d.y + d.h - 14, d.w, 3);
+  const mx = d.x + d.w / 2 - 26;
+  c.fillStyle = '#cfc6c0'; c.fillRect(mx + 22, d.y + 10, 8, 8);
+  c.fillStyle = '#2b2624'; rr(c, mx, d.y - 22, 52, 34, 3); c.fill();
+  screenContent(c, mx + 3, d.y - 19, 46, 28, o ? o.screen : 'doc', on, t, o ? o.idx * 7 : 0);
+  if (on) { c.fillStyle = 'rgba(255,150,110,.14)'; c.beginPath(); c.ellipse(mx + 26, d.y + 16, 30, 8, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#f3eee9'; rr(c, d.x + d.w / 2 - 20, d.y + 22, 40, 9, 2); c.fill();
+  c.fillStyle = '#fff'; c.strokeStyle = '#e6ddd7'; c.save(); c.translate(d.x + 12, d.y + 14); c.rotate(-.15); c.fillRect(0, 0, 18, 22); c.strokeRect(0, 0, 18, 22); c.fillStyle = '#d9cfc9'; c.fillRect(3, 5, 12, 1.5); c.fillRect(3, 9, 9, 1.5); c.restore();
+  c.fillStyle = C.wall; c.beginPath(); c.arc(d.x + d.w - 14, d.y + 22, 5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(d.x + d.w - 14, d.y + 22, 2.8, 0, 7); c.fill();
+}
+function drawChair(c, x, y, face, col) {
+  c.fillStyle = col;
+  if (face === 'up') { rr(c, x - 14, y - 20, 28, 18, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x - 9, y - 17, 18, 2); }
+  else if (face === 'down') { rr(c, x - 15, y - 42, 30, 26, 7); c.fill(); }
+  else { const s = face === 'right' ? -1 : 1; rr(c, x + s * 10 - 4, y - 34, 8, 30, 4); c.fill(); }
+}
+function drawFurniture(c, f, t) {
+  switch (f.kind) {
+    case 'desk': return drawDesk(c, f, t);
+    case 'screens': {
+      const names = ['LinkedIn', 'TopCV', 'ITviec'];
+      names.forEach((n, i) => {
+        const x = f.x + i * 96, active = LINH.working && LINH.site === n || (LINH.working && i === 2 && !names.includes(LINH.site));
+        c.fillStyle = '#2b2624'; rr(c, x, f.y, 90, f.h, 4); c.fill();
+        c.fillStyle = active ? '#fff' : '#f6eee9'; c.fillRect(x + 4, f.y + 4, 82, f.h - 8);
+        c.fillStyle = active ? C.wall : '#c9bcb5'; c.fillRect(x + 4, f.y + 4, 82, 8);
+        c.fillStyle = '#fff'; c.font = `700 6.5px ${FONT}`; c.textAlign = 'left'; c.fillText(n, x + 7, f.y + 10.5);
+        const sc = active ? Math.floor(t * 4) : 0;
+        for (let k = 0; k < 4; k++) { c.fillStyle = (k + sc) % 4 === 0 && active ? '#ffd6c6' : '#ebe1db'; c.fillRect(x + 7, f.y + 15 + k * 6, 76, 4); }
+      });
+      return;
+    }
+    case 'board': {
+      c.fillStyle = '#fff'; c.fillRect(f.x, f.y, f.w, f.h); c.strokeStyle = C.wall; c.lineWidth = 2; c.strokeRect(f.x + 1, f.y + 1, f.w - 2, f.h - 2);
+      if (f.flash > 0) { c.fillStyle = `rgba(232,73,42,${Math.min(.22, f.flash / 6)})`; c.fillRect(f.x, f.y, f.w, f.h); }
+      const n = counts();
+      const cols = [['ĐỀ XUẤT', n.de, '#f6c26b'], ['ĐÃ DUYỆT', n.duyet, '#f39a6f'], ['ĐANG NỘP', n.dang, '#e8492a'], ['ĐÃ NỘP', n.nop - n.pv, '#5bb784'], ['PHỎNG VẤN', n.pv, '#2c8a56']];
+      cols.forEach(([nm, k, col], j) => {
+        const cx = f.x + 6 + j * (f.w - 8) / 5;
+        c.fillStyle = '#5c504b'; c.font = `700 7px ${FONT}`; c.textAlign = 'left'; c.fillText(`${nm} ${Math.max(0, k)}`, cx, f.y + 12);
+        for (let i = 0; i < Math.min(Math.max(0, k), 10); i++) { c.fillStyle = col; c.fillRect(cx + (i % 5) * 14, f.y + 18 + Math.floor(i / 5) * 14, 11, 11); }
+      });
+      return;
+    }
+    case 'owner': {
+      c.fillStyle = 'rgba(120,60,40,.1)'; rr(c, f.x + 3, f.y + 6, f.w, f.h, 6); c.fill();
+      drawChair(c, f.x + f.w / 2, f.y - 4, 'down', C.chair);
+      c.fillStyle = C.deskFront; rr(c, f.x, f.y + f.h - 14, f.w, 14, 5); c.fill();
+      c.fillStyle = '#fff'; rr(c, f.x, f.y, f.w, f.h - 10, 6); c.fill();
+      c.strokeStyle = C.wall; c.lineWidth = 2; rr(c, f.x + 1, f.y + 1, f.w - 2, f.h - 12, 6); c.stroke();
+      c.fillStyle = '#c8bfb9'; rr(c, f.x + 14, f.y + 6, 30, 22, 2); c.fill(); c.fillStyle = '#efe7e2'; c.fillRect(f.x + 16, f.y + 8, 26, 18);
+      const pend = Office.jobs.filter(j => j.status === 'Đề xuất').length + Office.docs;
+      for (let i = 0; i < Math.min(pend, 8); i++) { c.fillStyle = i % 2 ? '#fff' : '#fff7f2'; c.strokeStyle = '#e3d3cb'; c.fillRect(f.x + 18 - i * .6, f.y + 22 - i * 2, 22, 5); c.strokeRect(f.x + 18 - i * .6, f.y + 22 - i * 2, 22, 5); }
+      if (pend) { const p = 1 + Math.sin(t * 5) * .1; c.fillStyle = C.wall; c.beginPath(); c.arc(f.x + 44, f.y + 4, 9 * p, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = `700 10px ${FONT}`; c.textAlign = 'center'; c.fillText(String(pend), f.x + 44, f.y + 7.5); }
+      c.fillStyle = '#f39223'; c.beginPath(); c.arc(f.x + f.w - 22, f.y + 18, 9, 0, 7); c.fill(); c.fillStyle = '#5f9d55'; c.beginPath(); c.arc(f.x + f.w - 22, f.y + 14, 6, 0, 7); c.fill();
+      return;
+    }
+    case 'outbox':
+      c.fillStyle = C.wall; rr(c, f.x, f.y, f.w, f.h, 6); c.fill(); c.fillStyle = C.wallDark; c.fillRect(f.x + 7, f.y + 10, f.w - 14, 4);
+      c.fillStyle = '#fff'; c.font = `700 6px ${FONT}`; c.textAlign = 'center'; c.fillText('NỘP', f.x + f.w / 2, f.y + 26); c.fillText('HỒ SƠ', f.x + f.w / 2, f.y + 33);
+      if (f.flash > 0) { c.strokeStyle = `rgba(232,73,42,${f.flash / 2})`; c.lineWidth = 3; c.beginPath(); c.arc(f.x + f.w / 2, f.y + f.h / 2, 26 + (2 - f.flash) * 10, 0, 7); c.stroke(); }
+      return;
+    case 'printer':
+      c.fillStyle = '#f2ede9'; rr(c, f.x, f.y, f.w, f.h, 4); c.fill(); c.strokeStyle = '#ddd2cc'; c.stroke(); c.fillStyle = '#cfc4be'; c.fillRect(f.x + 6, f.y + 6, f.w - 12, 4);
+      c.fillStyle = f.active > 0 ? C.wall : '#bfb3ad'; c.beginPath(); c.arc(f.x + f.w - 7, f.y + f.h - 7, 2.5, 0, 7); c.fill();
+      if (f.active > 0) { c.fillStyle = '#fff'; c.strokeStyle = '#e3d3cb'; c.fillRect(f.x + 8, f.y + f.h - 4 + (2 - f.active) * 5, f.w - 16, 10); c.strokeRect(f.x + 8, f.y + f.h - 4 + (2 - f.active) * 5, f.w - 16, 10); }
+      return;
+    case 'cabinet':
+      c.fillStyle = '#ffffff'; c.fillRect(f.x, f.y, f.w, f.h); c.strokeStyle = '#e3d6cf'; c.strokeRect(f.x + .5, f.y + .5, f.w - 1, f.h - 1);
+      for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#f39223' : C.wall; c.fillRect(f.x + 4, f.y + 6 + i * 24, f.w - 8, 3); c.fillStyle = '#d7ccc6'; c.fillRect(f.x + 12, f.y + 14 + i * 24, 6, 2); }
+      return;
+    case 'fscreen': {
+      c.fillStyle = '#2b2624'; c.fillRect(f.x, f.y, f.w, f.h);
+      c.fillStyle = f.active > 0 ? '#fff' : '#3a3431'; c.fillRect(f.x + 2, f.y + 4, f.w - 4, f.h - 8);
+      if (f.active > 0) { c.save(); c.translate(f.x + 8, f.y + f.h / 2); c.rotate(-Math.PI / 2); c.fillStyle = C.wall; c.font = `700 7px ${FONT}`; c.textAlign = 'center'; c.fillText('CHƯA LIÊN KẾT SHEET', 0, 0); c.restore(); }
+      return;
+    }
+    case 'rtable':
+      c.fillStyle = 'rgba(120,60,40,.08)'; c.beginPath(); c.ellipse(f.x + 58, f.y + 54, 56, 50, 0, 0, 7); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(f.x + 55, f.y + 50, 55, 50, 0, 0, 7); c.fill(); c.strokeStyle = C.wall; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#f7efea'; c.fillRect(f.x + 40, f.y + 40, 30, 20); c.fillStyle = C.wall; c.fillRect(f.x + 44, f.y + 45, 12, 2); return;
+    case 'tv': { const m = Office.meeting && Office.meeting.phase === 'talk'; c.fillStyle = '#2b2624'; c.fillRect(f.x, f.y, f.w, f.h); c.fillStyle = m ? '#ff8a66' : '#4a423e'; c.fillRect(f.x + 2, f.y + 3, f.w - 3, f.h - 6); return; }
+    case 'counter':
+      c.fillStyle = '#e9e2dd'; c.fillRect(f.x, f.y, f.w, f.h); c.fillStyle = '#fff'; c.fillRect(f.x + 2, f.y + 2, f.w - 4, f.h - 4);
+      c.fillStyle = C.wall; rr(c, f.x + 6, f.y + 18, 28, 32, 5); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(f.x + 20, f.y + 28, 3, 0, 7); c.fill();
+      c.fillStyle = '#9fd0ea'; rr(c, f.x + 8, f.y + 120, 24, 30, 6); c.fill();
+      [80, 94].forEach(y => { c.fillStyle = '#fff'; c.strokeStyle = '#e3d6cf'; c.beginPath(); c.arc(f.x + 20, f.y + y, 5, 0, 7); c.fill(); c.stroke(); });
+      if (f.steam > 0) { c.strokeStyle = `rgba(200,120,90,${Math.min(.6, f.steam / 3)})`; c.lineWidth = 2; for (let i = 0; i < 2; i++) { const yy = f.y + 16 - ((t * 20 + i * 8) % 16); c.beginPath(); c.moveTo(f.x + 16 + i * 8, f.y + 18); c.quadraticCurveTo(f.x + 12 + i * 8, yy + 6, f.x + 18 + i * 8, yy); c.stroke(); } }
+      return;
+    case 'ptable': c.fillStyle = '#fff'; c.beginPath(); c.arc(f.x + 28, f.y + 28, 28, 0, 7); c.fill(); c.strokeStyle = '#f2b8a4'; c.lineWidth = 2; c.stroke(); c.fillStyle = C.wall; c.beginPath(); c.arc(f.x + 22, f.y + 24, 4, 0, 7); c.fill(); return;
+    case 'bench': c.fillStyle = C.chair; rr(c, f.x, f.y, f.w, f.h, 8); c.fill(); c.fillStyle = '#ff7b55'; rr(c, f.x + 4, f.y + 8, f.w - 8, f.h - 11, 5); c.fill(); return;
+    case 'plant':
+      c.fillStyle = '#ffffff'; c.strokeStyle = '#e3d6cf'; rr(c, f.x + 5, f.y + 12, f.w - 10, f.h - 10, 3); c.fill(); c.stroke();
+      [[13, 8, 9, '#4f8a4a'], [7, 12, 7, '#5f9d55'], [19, 12, 7, '#5f9d55'], [13, 4, 6, '#6fb062']].forEach(([x, y, r, col]) => { c.fillStyle = col; c.beginPath(); c.arc(f.x + x, f.y + y, r, 0, 7); c.fill(); });
+      return;
+  }
+}
+function drawPerson(c, a) {
+  const s = a.sitting && a.seat, x = a.x + (s ? a.seat.dx || 0 : 0), y = a.y + (s ? a.seat.dy || 0 : 0);
+  const walk = a.moving ? Math.sin(a.anim * 11) : 0, typing = a.working && s && a.atHome(), f = a.face, side = f === 'left' || f === 'right';
+  c.save(); c.translate(x, y);
+  if (Office.selected === a) { c.strokeStyle = C.wall; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 18, 7, 0, 0, 7); c.stroke(); }
+  c.fillStyle = 'rgba(80,40,30,.16)'; c.beginPath(); c.ellipse(0, 0, 12, 4.5, 0, 0, 7); c.fill();
+  const lift = s ? 6 : 0;
+  if (!s) { c.fillStyle = '#3b3433';
+    if (side) { c.fillRect(-4 + walk * 3, -12, 5, 12); c.fillRect(-1 - walk * 3, -12, 5, 12); }
+    else { c.fillRect(-7, -12 + Math.max(0, walk) * 2, 5, 12 - Math.max(0, walk) * 2); c.fillRect(2, -12 + Math.max(0, -walk) * 2, 5, 12 - Math.max(0, -walk) * 2); } }
+  const bw = side ? 18 : 24;
+  c.fillStyle = a.shirt; rr(c, -bw / 2, -31 + lift, bw, 22, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(-bw / 2 + 3, -29 + lift, bw - 6, 2);
+  if (typing) { const b1 = Math.sin(a.anim * 18) * 1.5, b2 = Math.sin(a.anim * 18 + 2) * 1.5; c.fillStyle = a.shirt; c.fillRect(-15, -27 + lift + b1, 5, 11); c.fillRect(10, -27 + lift + b2, 5, 11); }
+  else if (!side) { c.fillStyle = a.shirt; c.fillRect(-16, -28 + lift + walk * 2, 5, 13); c.fillRect(11, -28 + lift - walk * 2, 5, 13); c.fillStyle = '#e9b98f'; c.beginPath(); c.arc(-13.5, -14 + lift + walk * 2, 2.6, 0, 7); c.arc(13.5, -14 + lift - walk * 2, 2.6, 0, 7); c.fill(); }
+  else { c.fillStyle = a.shirt; c.save(); c.translate(0, -27 + lift); c.rotate(walk * .5); c.fillRect(-2.5, 0, 5, 13); c.restore(); }
+  if (a.carry) {
+    const px = f === 'left' ? -19 : 6, py = -25 + lift;
+    if (a.carry === 'env') { c.fillStyle = '#fff'; c.strokeStyle = C.wall; c.lineWidth = 1.2; c.fillRect(px, py + 3, 14, 10); c.strokeRect(px, py + 3, 14, 10); c.beginPath(); c.moveTo(px, py + 3); c.lineTo(px + 7, py + 9); c.lineTo(px + 14, py + 3); c.stroke(); }
+    else { c.fillStyle = '#fff'; c.strokeStyle = '#d8c8c0'; c.lineWidth = 1; c.fillRect(px, py, 12, 15); c.strokeRect(px, py, 12, 15); c.fillStyle = a.carry === 'card' ? '#f39223' : C.wall; c.fillRect(px + 2, py + 3, 8, 2); }
+  }
+  const hy = -42 + lift;
+  if (a.style === 'long' && f !== 'up') { c.fillStyle = a.hair; rr(c, -12, hy - 4, 24, 20, 6); c.fill(); }
+  c.fillStyle = '#efc49c'; c.beginPath(); c.arc(0, hy, 11, 0, 7); c.fill(); c.fillStyle = a.hair;
+  if (f === 'up') { c.beginPath(); c.arc(0, hy, 11.5, 0, 7); c.fill(); if (a.style === 'long') { rr(c, -11, hy, 22, 16, 6); c.fill(); } }
+  else {
+    const ox = f === 'left' ? 3 : f === 'right' ? -3 : 0;
+    c.beginPath(); c.arc(ox, hy - 1, 11.5, Math.PI * 1.02, Math.PI * 1.98); c.fill(); c.beginPath(); c.ellipse(ox, hy - 6, 11, 6, 0, 0, 7); c.fill();
+    if (a.style === 'spiky') for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(ox + i * 4 - 3, hy - 9); c.lineTo(ox + i * 4, hy - 16); c.lineTo(ox + i * 4 + 3, hy - 9); c.fill(); }
+    c.fillStyle = '#2a2220'; const blink = (a.anim % 4) < .12;
+    if (f === 'down') { if (!blink) { c.fillRect(-5, hy + 1, 2.4, 3); c.fillRect(2.6, hy + 1, 2.4, 3); } c.fillStyle = 'rgba(232,110,90,.35)'; c.beginPath(); c.arc(-6.5, hy + 5.5, 2, 0, 7); c.arc(6.5, hy + 5.5, 2, 0, 7); c.fill();
+      if (a.bubble) { c.fillStyle = '#9a4a40'; c.fillRect(-1.5, hy + 6.5, 3, 1.4 + Math.abs(Math.sin(a.anim * 14)) * 1.6); } }
+    else if (!blink) c.fillRect(f === 'left' ? -6 : 3.6, hy + 1, 2.4, 3);
+  }
+  if (a.style === 'bun') { c.fillStyle = a.hair; c.beginPath(); c.arc(0, hy - 12, 5, 0, 7); c.fill(); }
+  c.restore();
+}
+function wrap(c, text, max) { const ws = text.split(' '), out = []; let l = ''; for (const w of ws) { const t = l ? l + ' ' + w : w; if (c.measureText(t).width > max && l) { out.push(l); l = w; } else l = t; } if (l) out.push(l); return out.slice(0, 3); }
+function drawBubble(c, x, y, text) {
+  c.font = `500 11.5px ${FONT}`; const lines = wrap(c, text, 168), lh = 14;
+  const w = Math.min(184, Math.max(...lines.map(l => c.measureText(l).width)) + 16), h = lines.length * lh + 10;
+  const bx = Math.max(6, Math.min(W - w - 6, x - w / 2)), by = Math.max(6, y - h - 8);
+  c.fillStyle = 'rgba(120,50,30,.14)'; rr(c, bx + 2, by + 3, w, h, 8); c.fill();
+  c.fillStyle = '#fff'; rr(c, bx, by, w, h, 8); c.fill(); c.strokeStyle = '#f3c3b2'; c.lineWidth = 1; c.stroke();
+  c.beginPath(); c.moveTo(x - 6, by + h - 1); c.lineTo(x, by + h + 7); c.lineTo(x + 6, by + h - 1); c.fill();
+  c.fillStyle = '#2a2422'; c.textAlign = 'left'; lines.forEach((l, i) => c.fillText(l, bx + 8, by + 15 + i * lh));
+}
+function drawTag(c, a) {
+  const s = a.sitting && a.seat, x = a.x + (s ? a.seat.dx || 0 : 0), y = a.y + (s ? a.seat.dy || 0 : 0) + (s ? 6 : 0);
+  c.font = `700 10.5px ${FONT}`; const w = c.measureText(a.name).width + 12;
+  c.fillStyle = a.shirt; rr(c, x - w / 2, y - 70, w, 15, 7.5); c.fill();
+  c.fillStyle = lightColor(a.shirt) ? '#2a2422' : '#fff'; c.textAlign = 'center'; c.fillText(a.name, x, y - 59);
+  const wk = a.work[0];
+  if (wk && a.working) { c.fillStyle = '#f3e4dd'; rr(c, x - 18, y - 52, 36, 4, 2); c.fill(); c.fillStyle = C.wall; rr(c, x - 18, y - 52, 36 * (wk.p || 0) / 100, 4, 2); c.fill(); }
+  if (a.bubble) drawBubble(c, x, y - 74, a.bubble.text);
+}
+const chairs = [];
+agents.forEach(a => chairs.push({s: a.home, col: C.chair}));
+MEET.forEach(m => chairs.push({s: m, col: '#f5845f'}));
+chairs.forEach(ch => { ch.x = ch.s.x + (ch.s.dx || 0); ch.y = ch.s.y + (ch.s.dy || 0); ch.face = ch.s.face; ch.base = ch.s.face === 'up' ? ch.s.y + 1 : ch.s.y - 1; });
+function render(t) {
+  const sc = cv.width / W;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  const items = [];
+  furniture.forEach(f => items.push({b: f.base !== undefined ? f.base : f.y + f.h, d: () => drawFurniture(ctx, f, t)}));
+  chairs.forEach(ch => items.push({b: ch.base, d: () => drawChair(ctx, ch.x, ch.y, ch.face, ch.col)}));
+  agents.forEach(a => { if (!a.hidden) items.push({b: a.y, d: () => drawPerson(ctx, a)}); });
+  items.sort((p, q) => p.b - q.b).forEach(i => i.d());
+  const m = Office.minutes; let tint = 0;
+  if (m > 16 * 60) tint = Math.min(.12, (m - 16 * 60) / 90 * .12);
+  if (Office.closed) tint = .25;
+  if (tint) { ctx.fillStyle = Office.closed ? `rgba(40,30,60,${tint})` : `rgba(255,140,80,${tint})`; ctx.fillRect(0, 0, W, H); }
+  agents.forEach(a => { if (!a.hidden) drawTag(ctx, a); });
+}
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.max(600, Math.round(r.width * dpr));
+  cv.width = pw; cv.height = Math.round(pw * H / W); bg.width = cv.width; bg.height = cv.height;
+  bctx.setTransform(pw / W, 0, 0, pw / W, 0, 0); drawStatic(bctx);
+}
+new ResizeObserver(resize).observe(cv);
+
+/* ---------- UI ---------- */
+const peopleEl = document.getElementById('people'), detailEl = document.getElementById('detail'), propsEl = document.getElementById('props');
+peopleEl.innerHTML = agents.map(a => `<li><button type="button" data-id="${a.id}" aria-current="false"><span class="dot" style="background:${a.shirt}"></span><span class="who">${esc(a.name)} <span>· ${esc(a.role)}</span></span><span class="status"></span><span class="bar" hidden><i></i></span></button></li>`).join('');
+peopleEl.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { const a = byId(b.dataset.id); Office.selected = Office.selected === a ? null : a; refreshUI(); } });
+let propKey = '';
+function renderProps() {
+  const list = Office.jobs.filter(j => j.status === 'Đề xuất');
+  const key = list.map(j => j.id).join(',');
+  document.getElementById('prop-count').textContent = list.length;
+  if (key === propKey) return; propKey = key;
+  propsEl.innerHTML = list.length ? list.map(j => `<li class="prop"><span><b>${esc(j.title)}</b></span><span class="score">${j.score}</span><span class="meta">${j.id} · ${esc(j.company)} · ${esc(j.site)}</span><span class="acts"><button class="btn primary small" type="button" data-ok="${j.id}">Duyệt</button><button class="btn small" type="button" data-no="${j.id}">Bỏ qua</button></span></li>`).join('')
+    : '<li class="empty">Chưa có đề xuất nào. Bảo sẽ đặt việc lên đây sau khi chấm điểm.</li>';
+}
+propsEl.addEventListener('click', e => {
+  const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]');
+  const find = id => Office.jobs.find(j => j.id === id);
+  if (ok) approve(find(ok.dataset.ok), 'you'); if (no) reject(find(no.dataset.no));
+});
+document.getElementById('auto').addEventListener('change', e => { Office.auto = e.target.checked; });
+document.getElementById('docs-read').addEventListener('click', () => { Office.docs = 0; refreshUI(); });
+document.getElementById('meet').addEventListener('click', () => { if (Office.closed || Office.closing) log('Văn phòng đã hết giờ, chưa họp được'); else startMeeting(); });
+const pauseBtn = document.getElementById('pause');
+pauseBtn.addEventListener('click', () => { Office.paused = !Office.paused; pauseBtn.textContent = Office.paused ? 'Chạy tiếp' : 'Tạm dừng'; });
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { Office.speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
+const toWorld = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height}; };
+function hit(p) { let best = null, bd = 1e9; agents.forEach(a => { if (a.hidden) return; const s = a.sitting && a.seat; const d = Math.hypot(p.x - (a.x + (s ? a.seat.dx || 0 : 0)), (p.y - (a.y + (s ? a.seat.dy || 0 : 0) - 24)) * .8); if (d < 30 && d < bd) { bd = d; best = a; } }); return best; }
+cv.addEventListener('click', e => { const a = hit(toWorld(e)); Office.selected = a && Office.selected !== a ? a : null; refreshUI(); });
+cv.addEventListener('mousemove', e => { cv.style.cursor = hit(toWorld(e)) ? 'pointer' : 'default'; });
+const ST = {'Mới tìm thấy':'', 'Đang chấm':'', 'Đề xuất':'s-de', 'Bỏ qua':'', 'Đã duyệt':'s-duyet', 'Đang chuẩn bị':'s-chuan', 'Đang nộp':'s-nop', 'Đã nộp':'s-danop', 'Phỏng vấn':'s-pv'};
+const ORDER = {'Phỏng vấn':0, 'Đề xuất':1, 'Đang nộp':2, 'Đang chuẩn bị':3, 'Đã duyệt':4, 'Đã nộp':5, 'Đang chấm':6, 'Mới tìm thấy':7, 'Bỏ qua':8};
+function refreshUI() {
+  const m = Math.floor(Office.minutes);
+  document.getElementById('clock').innerHTML = `${clockStr()}<small>Ngày ${Office.day} · ${Office.closed || Office.closing ? 'Hết giờ làm' : Office.meeting ? 'Đang họp tiến độ' : m < 720 ? 'Buổi sáng' : 'Buổi chiều'}</small>`;
+  peopleEl.querySelectorAll('button[data-id]').forEach(b => {
+    const a = byId(b.dataset.id); b.setAttribute('aria-current', String(Office.selected === a));
+    b.querySelector('.status').textContent = a.status();
+    const bar = b.querySelector('.bar'), w = a.work[0]; bar.hidden = !w || !a.working; if (w) bar.firstChild.style.width = (w.p || 0).toFixed(0) + '%';
+  });
+  const a = Office.selected; detailEl.hidden = !a;
+  if (a) { const q = a.work.length ? a.work.map(w => `<p>${esc(w.label)} <span class="muted">(${Math.round(w.p || 0)}%)</span></p>`).join('') : '<p class="muted">Không có việc trong hàng đợi.</p>';
+    detailEl.innerHTML = `<p><b>${esc(a.name)}</b> · ${esc(a.role)} <code>${a.id}</code></p><p class="muted">${esc(a.duty)}</p><p><b>Lúc này:</b> ${esc(a.status())}</p>${q}`; }
+  const c = counts();
+  document.getElementById('pills').innerHTML = `<span class="pill">Chờ duyệt <b>${c.de}</b></span><span class="pill">Đang xử lý <b>${c.duyet + c.dang}</b></span><span class="pill">Đã nộp <b>${c.nop}</b></span><span class="pill">Phỏng vấn <b>${c.pv}</b></span>`;
+  const rows = Office.jobs.slice().sort((p, q) => ORDER[p.status] - ORDER[q.status] || q.id.localeCompare(p.id)).slice(0, 14);
+  document.getElementById('jobs').innerHTML = rows.length ? rows.map(j => { const o = j.owner && byId(j.owner);
+    return `<tr><td class="num">${j.id}</td><td>${esc(j.title)}<br><span class="muted">${esc(j.company)}</span></td><td>${esc(j.site)}</td><td class="num">${j.score ?? '–'}</td><td>${o ? esc(o.name) : '–'}</td><td><span class="st ${ST[j.status]}">${j.status}</span></td></tr>`; }).join('')
+    : '<tr><td colspan="6" class="muted">Linh đang quét các trang, tin đầu tiên sẽ xuất hiện ở đây.</td></tr>';
+  document.getElementById('docs-row').hidden = !Office.docs;
+  document.getElementById('docs-text').textContent = `Trên bàn có ${Office.docs} báo cáo / lời nhắc mới`;
+  renderProps();
+}
+
+/* ---------- loop ---------- */
+function tick(dt) {
+  Office.minutes += dt;
+  BOARD.flash = Math.max(0, BOARD.flash - dt); PRINTER.active = Math.max(0, PRINTER.active - dt); OUTBOX.flash = Math.max(0, OUTBOX.flash - dt);
+  COUNTER.steam = Math.max(0, COUNTER.steam - dt); FSCREEN.active = Math.max(0, FSCREEN.active - dt);
+  if (!Office.closing && !Office.closed) {
+    if (!Office.meetingDone && Office.minutes >= 9 * 60) startMeeting();
+    if (Office.minutes >= 17 * 60 + 30) { Office.closing = true; Office.meeting = null; log('17:30, hết giờ làm. Mọi người ra về'); }
+    for (const j of Office.jobs) if (j.status === 'Đề xuất' && j.trayT !== undefined) { j.trayT += dt; if (Office.auto && j.score >= 80 && j.trayT > 12) approve(j, 'auto'); }
+  } else if (Office.closing && agents.every(a => a.hidden)) { Office.closing = false; Office.closed = true; }
+  else if (Office.closed) { Office.minutes += dt * 6; if (Office.minutes >= 18 * 60) { Office.day++; Office.minutes = 8 * 60 + 20; Office.closed = false; Office.meetingDone = false; log(`Ngày ${Office.day} bắt đầu`); arrive(); } }
+  updateMeeting(dt);
+  agents.forEach(a => a.update(dt));
+}
+let last = performance.now(), simT = 0, uiT = 0;
+function frame(now) {
+  const raw = Math.min(.05, (now - last) / 1000); last = now;
+  if (!Office.paused) { const dt = raw * Office.speed, n = Math.ceil(Office.speed); for (let i = 0; i < n; i++) tick(dt / n); simT += dt; }
+  render(simT); uiT += raw; if (uiT > .3) { uiT = 0; refreshUI(); }
+  requestAnimationFrame(frame);
+}
+resize();
+log('Văn phòng mở cửa. CV gốc đã có trên Drive, mọi người đang đến');
+arrive();
+refreshUI();
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { Office.paused = true; pauseBtn.textContent = 'Chạy tiếp'; }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

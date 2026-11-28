@@ -12,6 +12,11 @@ Sáu nhân sự ảo giúp chủ tìm việc, chỉnh CV, nộp đơn và theo d
 | 5 | Chuyên viên ứng tuyển B | `ung-tuyen-trong-nuoc` | Nộp đơn trên TopCV, ITviec, VietnamWorks, email, Google Form |
 | 6 | Kế toán cá nhân | `ke-toan-ca-nhan` | Đọc các Google Sheet tài chính của bạn, báo tình hình thu chi và số tháng trang trải được |
 
+## Xem văn phòng hoạt động
+
+Mở `tim-viec/van-phong-tim-viec.html` trong trình duyệt: sáu nhân viên đi lại, dò việc, chấm điểm,
+đặt đề xuất lên Bàn của bạn, chỉnh CV, nộp đơn, họp tiến độ lúc 9:00. Tin việc trên trang là ví dụ minh họa.
+
 ## Luồng làm việc
 
 ```
