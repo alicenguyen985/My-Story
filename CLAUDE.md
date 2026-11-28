@@ -66,6 +66,28 @@ Subagent không tự gọi được subagent khác, nên thư ký là người c
 - `bao-cao/` — báo cáo giao ban, báo cáo tuần, báo cáo tài chính (đặt tên `YYYY-MM-DD-<loai>.md`).
 - `ban-nhap/` — bản nháp nội dung, email, bài đăng chờ duyệt.
 
+## Văn phòng tìm việc cá nhân (`tim-viec/`)
+
+Văn phòng thứ hai, phục vụ việc tìm việc của chính chủ — tách biệt với Stranor Lab. Chi tiết: `tim-viec/README.md`.
+
+| Agent | Vai trò |
+|---|---|
+| `do-tim-viec` | Kiểm tra trang tuyển dụng bằng phiên đăng nhập sẵn của chủ, gom tin mới và tin nhắn |
+| `co-van-cv` | Chấm độ phù hợp, báo cáo việc nên apply, chỉnh CV / thư xin việc |
+| `tiep-nhan-viec` | Nhận việc chủ đã duyệt, lập gói hồ sơ, phân cho người nộp, theo dõi hạn và phản hồi |
+| `ung-tuyen-quoc-te` | Nộp đơn LinkedIn và trang quốc tế |
+| `ung-tuyen-trong-nuoc` | Nộp đơn TopCV, ITviec, VietnamWorks, email, Google Form |
+| `ke-toan-ca-nhan` | Đọc Google Sheet tài chính của chủ (chỉ đọc), báo tình hình |
+
+Lệnh: `/tim-viec`, `/duyet-viec <mã>`, `/tai-chinh-ca-nhan`.
+
+Quy tắc riêng của văn phòng này:
+- **Repo công khai** → không ghi CV, thông tin cá nhân, link Sheet, số liệu tài chính, danh sách việc đã nộp
+  vào bất kỳ file nào trong repo. Dữ liệu nằm trong Google Drive, thư mục `Văn phòng tìm việc`.
+- Không bao giờ hỏi, nhận hay lưu mật khẩu / OTP. Chỉ dùng phiên chủ đã đăng nhập trong trình duyệt.
+- Chỉ nộp đơn cho mã chủ duyệt qua `/duyet-viec`. Gặp câu hỏi hồ sơ không có, phí, giấy tờ tùy thân,
+  OTP/CAPTCHA → dừng và hỏi chủ.
+
 ## Nguyên tắc chung
 
 - Viết bằng tiếng Việt với chủ doanh nghiệp; nội dung hiển thị trên website giữ tiếng Anh
