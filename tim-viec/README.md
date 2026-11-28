@@ -47,6 +47,7 @@ Google Drive / Văn phòng tìm việc/
   CV gốc                (PDF hoặc Google Doc)
   CV theo vị trí/       (các bản CV đã chỉnh)
   Thư nháp/             (email ứng tuyển chờ bạn gửi)
+  Hồ sơ đã nộp/         (mỗi đơn đã nộp một bản lưu: link, JD nguyên văn, lương, công ty — mẫu: tim-viec/mau/ban-luu-don.md)
   Theo dõi việc làm     (Google Sheet — mẫu: tim-viec/mau/bang-theo-doi.md)
 ```
 
@@ -65,6 +66,7 @@ Google Drive / Văn phòng tìm việc/
 
 - `/tim-viec` — dò việc mới, báo cáo việc nên apply, nhắc hạn và lịch phỏng vấn.
 - `/duyet-viec VL-012 VL-015` — duyệt việc; văn phòng chuẩn bị hồ sơ và nộp đơn.
+- `/tra-cuu <công ty hoặc vị trí>` — khi có email đậu/mời phỏng vấn: tra ra vị trí, JD, lương, công ty của đơn đã nộp.
 - `/tien-do` — người tiếp nhận báo cáo: ai đang làm gì, đã nộp gì, vướng gì, hạn và lịch phỏng vấn.
 - `/tai-chinh-ca-nhan [câu hỏi]` — tình hình tài chính từ các Sheet của bạn.
 

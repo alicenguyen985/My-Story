@@ -79,12 +79,13 @@ Văn phòng thứ hai, phục vụ việc tìm việc của chính chủ — tá
 | `ung-tuyen-trong-nuoc` | Nộp đơn TopCV, ITviec, VietnamWorks, email, Google Form |
 | `ke-toan-ca-nhan` | Đọc Google Sheet tài chính của chủ (chỉ đọc), báo tình hình |
 
-Lệnh: `/tim-viec`, `/duyet-viec <mã>`, `/tien-do`, `/tai-chinh-ca-nhan`.
+Lệnh: `/tim-viec`, `/duyet-viec <mã>`, `/tien-do`, `/tra-cuu <công ty/vị trí>`, `/tai-chinh-ca-nhan`.
 
 Quy tắc riêng của văn phòng này:
 - **Repo công khai** → không ghi CV, thông tin cá nhân, link Sheet, số liệu tài chính, danh sách việc đã nộp
   vào bất kỳ file nào trong repo. Dữ liệu nằm trong Google Drive, thư mục `Văn phòng tìm việc`.
 - Không bao giờ hỏi, nhận hay lưu mật khẩu / OTP. Chỉ dùng phiên chủ đã đăng nhập trong trình duyệt.
+- Mỗi đơn đã nộp phải có bản lưu (link, JD nguyên văn, lương, công ty) trong Drive `Văn phòng tìm việc/Hồ sơ đã nộp`.
 - Chỉ nộp đơn cho mã chủ duyệt qua `/duyet-viec`. Gặp câu hỏi hồ sơ không có, phí, giấy tờ tùy thân,
   OTP/CAPTCHA → dừng và hỏi chủ.
 

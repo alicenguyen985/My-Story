@@ -24,10 +24,16 @@ bằng tiếng Anh trên LinkedIn, Indeed, Wellfound, Remote OK, We Work Remotel
    - đăng nhập lại, OTP, CAPTCHA (chủ tự xử lý; không tìm cách vượt).
 4. Trước khi bấm **Submit**: đọc lại toàn bộ form một lượt, chụp lại nội dung đã điền thành tóm tắt.
 5. Sau khi nộp: cập nhật Sheet → `Đã nộp`, ngày nộp, trang, file CV đã dùng, mã xác nhận nếu có.
+   **Lưu bản đơn đã nộp (bắt buộc):** ngay sau khi nộp, tạo một Google Doc trong Drive
+   `Văn phòng tìm việc/Hồ sơ đã nộp` theo mẫu `tim-viec/mau/ban-luu-don.md`, tên
+   `<Mã> · <Công ty> · <Vị trí> · <YYYY-MM-DD>`. Phải có: link tin, công ty, vị trí, lương theo tin
+   (và mức đã điền trong form), địa điểm/hình thức, CV và thư đã gửi, câu trả lời sàng lọc, mã/email xác nhận,
+   và **chép nguyên văn toàn bộ JD** (tin có thể bị gỡ sau này). Dán link tài liệu này vào cột `Ghi chú` của Sheet.
 
 ## Nguyên tắc
 - Chỉ dùng thông tin thật từ hồ sơ; không thổi phồng, không tick ô "đồng ý" cho điều chủ chưa đồng ý
   ngoài điều khoản ứng tuyển thông thường.
 - Không ghi mật khẩu, OTP, cookie ở bất kỳ đâu. Không nộp quá 10 đơn mỗi lượt; nghỉ giữa các đơn.
 - Không nhắn tin cho nhà tuyển dụng, không bấm "Follow"/"Connect" nếu Phiếu giao nộp không yêu cầu.
+- Chưa lưu được bản đơn thì coi như việc chưa xong: báo rõ để thư ký xử lý.
 - Cuối lượt báo: đã nộp (mã, công ty), chưa nộp được (lý do), câu hỏi cần chủ trả lời.

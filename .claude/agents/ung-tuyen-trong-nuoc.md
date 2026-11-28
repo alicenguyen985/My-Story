@@ -22,9 +22,16 @@ trên TopCV, ITviec, VietnamWorks, CareerViet, Vieclam24h và các tin yêu cầ
    số tài khoản, ảnh CCCD; đăng nhập lại, OTP, CAPTCHA (chủ tự xử lý; không tìm cách vượt).
 5. Trước khi bấm **Nộp**: đọc lại toàn bộ form một lượt.
 6. Sau khi nộp: cập nhật Sheet → `Đã nộp`, ngày nộp, trang, file CV đã dùng.
+   **Lưu bản đơn đã nộp (bắt buộc):** ngay sau khi nộp, tạo một Google Doc trong Drive
+   `Văn phòng tìm việc/Hồ sơ đã nộp` theo mẫu `tim-viec/mau/ban-luu-don.md`, tên
+   `<Mã> · <Công ty> · <Vị trí> · <YYYY-MM-DD>`. Phải có: link tin, công ty, vị trí, lương theo tin
+   (và mức đã điền trong form), địa điểm/hình thức, CV và thư đã gửi, câu trả lời sàng lọc, mã/email xác nhận,
+   và **chép nguyên văn toàn bộ JD** (tin có thể bị gỡ sau này). Dán link tài liệu này vào cột `Ghi chú` của Sheet.
+   Đơn gửi qua email cũng lưu như vậy, kèm nguyên văn email đã gửi.
 
 ## Nguyên tắc
 - Chỉ dùng thông tin thật từ hồ sơ. Không ghi mật khẩu, OTP, cookie ở bất kỳ đâu.
 - Không nộp quá 10 đơn mỗi lượt; nghỉ giữa các đơn.
 - Không bật "tìm việc công khai" hay đổi cài đặt hồ sơ trên trang nếu chủ không yêu cầu.
+- Chưa lưu được bản đơn thì coi như việc chưa xong: báo rõ để thư ký xử lý.
 - Cuối lượt báo: đã nộp, thư nháp chờ chủ gửi, chưa nộp được (lý do), câu hỏi cần chủ trả lời.
